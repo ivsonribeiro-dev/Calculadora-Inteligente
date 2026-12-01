@@ -29,20 +29,36 @@ Para simular o ciclo de vida de um produto de software no mercado de trabalho, o
   * `funcoes.py`: Isolamento puro das regras de cálculo aritmético e Bhaskara.
   * `utils.py`: Abstração de ferramentas visuais, limpeza nativa de tela (`subprocess.run`) e tratamento de strings.
 
-### [PLANEJADO] Versão 3 (`Versao_3/`): Integração Web e Consumo de APIs web
-* **Status:** Aguardando início da implementação; arquitetura modular (src/) já concluída e preparada para receber os endpoints.
-* **Descrição:** Evolução para consumo de microsserviços online utilizando requisições HTTP (`requests`). Integração com a *AwesomeAPI* para conversão de moedas mundiais (Real, Dólar, Euro, Bitcoin) em tempo real, gravando o histórico de cotações diretamente no banco de dados.
+### [CONCLUÍDO] Versão 3 (`Versao_3/`): Conversor de Moedas em Tempo Real e Matemática Avançada
+* **Descrição:** Evolução da versão completa no terminal integrando consumo de API externa e novas operações matemáticas:
+  * **Conversor de Moedas Bidirecional (AwesomeAPI):** Cotação em tempo real para **Dólar (USD)**, **Euro (EUR)** e **Bitcoin (BTC)** nos sentidos `BRL -> Moeda` e `Moeda -> BRL`.
+  * **Histórico de Conversões:** Persistência em SQLite3 registrando data/hora, par de moedas, cotação do momento e valores convertidos.
+  * **Motor Aritmético Expandido:** Suporte nativo para **Raiz Quadrada (`r`)** e **Fatorial (`!`)**, funcionando tanto em cálculos diretos quanto combinados dentro de expressões encadeadas (`n1` e `n2`).
+
+### [EM DESENVOLVIMENTO] Versão 3.1 (`src/api.py`): API Web (FastAPI + Supabase + Render)
+* **Status:** Implementação iniciada; arquitetura modular (`src/`) concluída e preparada para expor os endpoints.
+* **Descrição:** Evolução do sistema para uma API RESTful utilizando **FastAPI** e **Uvicorn**, com requisições assíncronas via **HTTPX** (**AwesomeAPI**), documentação interativa (`/docs`), persistência híbrida (**SQLite3** local + **Supabase/PostgreSQL** na nuvem) e deploy contínuo no **Render**.
 
 ## Tecnologias e Recursos Globais do Projeto
 * **Python 3** (Linguagem Principal de Desenvolvimento)
 * **SQLite3** (Mecanismo de Banco de Dados Relacional Embarcado)
-* **Módulos Nativos:** `os`, `sys`, `subprocess`, `time`, `cmath`, `datetime`, `fractions`
+* **Módulos Nativos:** `os`, `sys`, `subprocess`, `time`, `math`, `cmath`, `datetime`, `fractions`
 * **Gerenciamento de Pacotes:** `pip` e isolamento de dependências via `requirements.txt`
+* **Web & APIs:** `FastAPI`, `Uvicorn`, `HTTPX` e suíte de testes automatizados com `unittest` / `unittest.mock`.
+* **Banco de Dados em Nuvem (Planejado):** **Supabase** (`PostgreSQL`) operando em arquitetura híbrida junto ao `SQLite3`.
+* **Infraestrutura & Deploy (Planejado):** Hospedagem em nuvem via **Render** com entrega contínua integrada ao GitHub.
 
-## Como Executar a Versão atual (src/)
+## Como Executar a Versão atual (Versao_3)
 Certifique-se de estar com o terminal aberto na raiz do projeto e execute:
+
+1. Clone o repositório e instale as dependências:
 ```bash
-python3 "src/main.py"
+pip install -r requirements.txt
+```
+
+2. Execute a calculadora no terminal:
+```bash
+python3 "Versao_3/calculadora_v3.py"
 ```
 
 ## Testes Automatizados (`tests/`)
