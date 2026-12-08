@@ -1,6 +1,9 @@
-"""Módulo contendo as regras de negócio e cálculos das equações do 1° e 2° grau."""
+"""Módulo contendo as regras de negócio, conversão de moedas e cálculos das equações do 1° e 2° grau."""
 
 import cmath
+import httpx
+import math
+from banco import salvar_conversao
 from banco import salvar_expressao
 from time import sleep
 from utils import formatar_equacao, formatar_resultado, linha
@@ -129,3 +132,63 @@ def primeiro_grau(coef_a, coef_b):
         linha()
 
     return (f'Resultado Final: \nx = {formatar_resultado(resultado_x)}')
+
+
+def calcular_raiz(numero: float) -> float:
+    """Calcula a raiz quadrada de um número não negativo."""
+    if numero < 0:
+        raise ValueError("Não existe raiz quadrada real para número negativo.")
+    return math.sqrt(numero)
+
+
+def calcular_fatorial(numero: int) -> int:
+    """Calcula o fatorial de um número inteiro não negativo."""
+    if numero < 0 or not float(numero).is_integer():
+        raise ValueError("O fatorial exige um número inteiro maior ou igual a zero.")
+    return math.factorial(int(numero))
+
+
+def converter_moeda_api(valor: float, moeda: str, direcao: str = '1') -> dict:
+    """
+    Consulta a cotação em tempo real na AwesomeAPI e salva a operação no banco.
+    direcao '1': BRL -> Moeda Estrangeira
+    direcao '2': Moeda Estrangeira -> BRL
+    """
+    moeda = moeda.strip().upper()
+    if moeda not in ('USD', 'EUR', 'BTC'):
+        raise ValueError("Moeda inválida. Escolha 'USD', 'EUR' ou 'BTC'.")
+    if valor <= 0:
+        raise ValueError("O valor deve ser maior que zero.")
+    if direcao not in ('1', '2'):
+        raise ValueError("Direção inválida. Use '1' para (BRL -> Moeda) ou '2' para (Moeda -> BRL).")
+
+    url = f'https://economia.awesomeapi.com.br/json/last/{moeda}-BRL'
+    headers = {'User-Agent': 'CalculadoraInteligente/3.1'}
+
+    resposta = httpx.get(url, headers=headers, timeout=10.0)
+    if resposta.status_code != 200:
+        raise ConnectionError(f'Falha ao consultar a AwesomeAPI.')
+
+    dados = resposta.json()
+    chave = f'{moeda}BRL'
+    if chave not in dados:
+        raise ConnectionError(f'Dados de cotação indisponíveis.')
+
+    cotacao = float(dados[chave]['bid'])
+
+    if direcao == '1':
+        origem, destino = 'BRL', moeda
+        convertido = valor / cotacao
+    else:
+        origem, destino = moeda, 'BRL'
+        convertido = valor * cotacao
+
+    salvar_conversao(origem, destino, cotacao, valor, convertido)
+
+    return {
+        'origem': origem,
+        'destino': destino,
+        'cotacao': cotacao,
+        'valor_entrada': valor,
+        'valor_convertido': round(convertido, 2 if destino == 'BRL' else 4),
+    }

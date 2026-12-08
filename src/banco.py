@@ -59,6 +59,18 @@ def inicializar_banco():
     else:
         total_inicial = resultado_banco[0]
 
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS historico_conversoes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            data_hora TEXT,
+            origem TEXT,
+            destino TEXT,
+            cotacao REAL,
+            valor_entrada REAL,
+            valor_convertido REAL
+        )
+    ''')
+
     conn.commit()
     conn.close()
     return total_inicial
@@ -139,5 +151,43 @@ def limpar_historico_expressoes():
     conn = conectar()
     cursor = conn.cursor()
     cursor.execute('DELETE FROM historico_expressoes')
+    conn.commit()
+    conn.close()
+
+
+# Conversão de Moedas
+
+def salvar_conversao(origem, destino, cotacao, valor_entrada, valor_convertido):
+    """Registra uma conversão de moeda e sua cotação no histórico."""
+    agora = datetime.now().strftime('%d/%m/%Y %H:%M:%S')
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute('''
+        INSERT INTO historico_conversoes (data_hora, origem, destino, cotacao, valor_entrada, valor_convertido)
+        VALUES (?, ?, ?, ?, ?, ?)
+    ''', (agora, origem, destino, cotacao, valor_entrada, valor_convertido))
+    conn.commit()
+    conn.close()
+
+
+def buscar_historico_conversoes():
+    """Retorna todas as conversões salvas da mais recente para a mais antiga."""
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute('''
+        SELECT data_hora, origem, destino, cotacao, valor_entrada, valor_convertido 
+        FROM historico_conversoes
+        ORDER BY id DESC
+    ''')
+    registros = cursor.fetchall()
+    conn.close()
+    return registros
+
+
+def limpar_historico_conversoes():
+    """Apaga todos os registros da tabela historico_conversoes."""
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute('DELETE FROM historico_conversoes')
     conn.commit()
     conn.close()
