@@ -1,14 +1,64 @@
-"""Suíte de testes para endpoints da API (FastAPI) e integração com awesomeAPI (Versão 3)."""
+"""Testes das rotas REST em src/api.py."""
 
+import os
+import sys
 import unittest
+from fastapi.testclient import TestClient
+from unittest.mock import patch
+
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../src')))
+
+import api
 
 
 class TestApiEndpoints(unittest.TestCase):
-    """Testes futuros paara rotas REST e mocking de cotações externas."""
-
-    def test_placeholder_versao_3(self):
-        self.assertTrue(True)
+    def setUp(self):
+        self.client = TestClient(api.app)
 
 
-if __name__ == '__main__':
-    unittest.main()
+    def test_status_api(self):
+        resp = self.client.get('/')
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()['status'], 'online')
+
+
+    @patch('api.salvar_operacao')
+    def test_calcular_soma(self, mock_salvar):
+        resp = self.client.get('/calcular', params={'num1': 10, 'operacao': '+', 'num2': 5})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()['resultado'], 15.0)
+        mock_salvar.assert_called_once_with(10.0, '+', 5.0, 15.0)
+
+
+    def test_calcular_divisao_por_zero(self):
+        resp = self.client.get('/calcular', params={'num1': 10, 'operacao': '/', 'num2': 0})
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.json()['detail'], 'Divisão por zero não é permitida')
+
+
+    def test_fatorial_invalido(self):
+        resp = self.client.get('/avancado/fatorial', params={'numero': -1})
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(
+            resp.json()['detail'], 
+            'O fatorial exige um número inteiro maior ou igual a zero.',
+        )
+
+
+    @patch('api.converter_moeda_api')
+    def test_converter_moeda_mock(self, mock_api):
+        mock_api.return_value = {
+            'origem': 'USD',
+            'destino': 'BRL',
+            'cotacao': 5.0,
+            'valor_entrada': 100.0,
+            'valor_convertido': 500.0,
+        }
+        resp = self.client.get(
+            '/moedas/converter',
+            params={'valor': 100, 'moeda': 'USD', 'direcao': '2'},
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.json()['valor_convertido'], 500.0)
+        mock_api.assert_called_once_with(100.0, 'USD', '2')

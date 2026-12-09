@@ -1,0 +1,133 @@
+"""API REST da Calculadora Inteligente."""
+
+import os
+import sys
+from fastapi import FastAPI, HTTPException
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from banco import inicializar_banco
+from banco import salvar_operacao, buscar_historico_aritmetico, buscar_historico_expressoes, buscar_historico_conversoes
+from funcoes import calcular_raiz, calcular_fatorial, primeiro_grau, bhaskara, converter_moeda_api
+from utils import formatar_numero
+
+inicializar_banco()
+
+app = FastAPI(
+    title='Calculadora Inteligente API',
+    version='3.1.0',
+)
+
+
+@app.get('/', tags=['Status'])
+def status_api():
+    return {'status': 'online', 'versao': '3.1.0', 'docs': '/docs'}
+
+@app.get('/calcular', tags=['Operações Básicas'])
+def calcular_operacao(num1: float, operacao: str, num2: float):
+    if operacao == '+':
+        resultado = num1 + num2
+    elif operacao == '-':
+        resultado = num1 - num2
+    elif operacao == '*':
+        resultado = num1 * num2
+    elif operacao == '/':
+        if num2 == 0:
+            raise HTTPException(status_code=400, detail="Divisão por zero não é permitida")
+        resultado = num1 / num2
+    elif operacao == '%':
+        if num2 == 0:
+            raise HTTPException(status_code=400, detail="Módulo por zero não é permitido")
+        resultado = num1 % num2
+    else:
+        raise HTTPException(status_code=400, detail="Use: +, -, *, / ou %")
+
+    salvar_operacao(num1, operacao, num2, resultado)
+    return {
+        'conta': f'{formatar_numero(num1)} {operacao} {formatar_numero(num2)}',
+        'resultado': resultado,
+        'resultado_formatado': formatar_numero(resultado),
+    }
+
+@app.get('/avancado/raiz', tags=['Operações Avançadas'])
+def rota_raiz(numero: float, rotulo: str | None = None):
+    try:
+        resultado = calcular_raiz(numero)
+    except ValueError as erro:
+        raise HTTPException(status_code=400, detail=str(erro))
+    
+    exibicao = rotulo.strip() if (rotulo and rotulo.strip()) else f'√{formatar_numero(numero)}'
+    salvar_operacao(exibicao, '√', None, resultado)
+    return {
+        'expressao': exibicao,
+        'resultado': resultado,
+    }
+
+@app.get('/avancado/fatorial', tags=['Operações Avançadas'])
+def rota_fatorial(numero: int):
+    try:
+        resultado = calcular_fatorial(numero)
+    except ValueError as erro:
+        raise HTTPException(status_code=400, detail=str(erro))
+
+    exibicao = f'{numero}!'
+    salvar_operacao(exibicao, '!', None, resultado)
+    return {
+        'expressao': exibicao,
+        'resultado': resultado,
+    }
+
+@app.get('/equacoes/primeiro-grau', tags=['Equações'])
+def rota_primeiro_grau(a: float, b: float):
+    if a == 0:
+        raise HTTPException(status_code=400, detail="O coeficiente 'a' não pode ser igual a zero")
+    
+    resolucao = primeiro_grau(a, b)
+    return {
+        'tipo': '1º Grau',
+        'resolucao': resolucao.strip()
+    }
+
+@app.get('/equacoes/bhaskara', tags=['Equações'])
+def rota_bhaskara(a: float, b: float, c: float):
+    if a == 0:
+        raise HTTPException(status_code=400, detail="O coeficiente 'a' não pode ser igual a zero")
+
+    resolucao = bhaskara(a, b, c)
+    return {
+        'tipo': '2º Grau',
+        'resolucao': resolucao.strip()
+    }
+
+@app.get('/moedas/converter', tags=['Câmbio (AwesomeAPI)'])
+def rota_converter_moeda(valor: float, moeda: str = 'USD', direcao: str = '1'):
+    try:
+        return converter_moeda_api(valor, moeda, direcao)
+    except ValueError as erro:
+        raise HTTPException(status_code=400, detail=str(erro))
+    except ConnectionError as erro:
+        raise HTTPException(status_code=502, detail=str(erro))
+
+@app.get('/historico/aritmetico', tags=['Histórico'])
+def rota_historico_aritmetico():
+    linhas = buscar_historico_aritmetico()
+    return {
+        'total': len(linhas),
+        'registros': linhas
+    }
+
+@app.get('/historico/expressoes', tags=['Histórico'])
+def rota_historico_expressoes():
+    linhas = buscar_historico_expressoes()
+    return {
+        'total': len(linhas),
+        'registros': linhas
+    }
+
+@app.get('/historico/conversoes', tags=['Histórico'])
+def rota_historico_conversoes():
+    linhas = buscar_historico_conversoes()
+    return {
+        'total': len(linhas),
+        'registros': linhas
+    }
