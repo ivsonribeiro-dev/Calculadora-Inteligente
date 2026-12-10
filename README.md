@@ -45,21 +45,32 @@ Para simular o ciclo de vida de um produto de software no mercado de trabalho, o
 * **Módulos Nativos:** `os`, `sys`, `subprocess`, `time`, `math`, `cmath`, `datetime`, `fractions`
 * **Gerenciamento de Pacotes:** `pip` e isolamento de dependências via `requirements.txt`
 * **Web & APIs:** `FastAPI`, `Uvicorn`, `HTTPX` e suíte de testes automatizados com `unittest` / `unittest.mock`.
-* **Banco de Dados em Nuvem (Planejado):** **Supabase** (`PostgreSQL`) operando em arquitetura híbrida junto ao `SQLite3`.
+* **Banco de Dados em Nuvem:** **Supabase** (`PostgreSQL`) operando em arquitetura híbrida junto ao `SQLite3`.
 * **Infraestrutura & Deploy (Planejado):** Hospedagem em nuvem via **Render** com entrega contínua integrada ao GitHub.
 
 ## Como Executar a Versão atual (Versao_3)
 Certifique-se de estar com o terminal aberto na raiz do projeto e execute:
 
-1. Clone o repositório e instale as dependências:
+1. Clone o repositório, ative o ambiente virtual e instale as dependências:
 ```bash
 pip install -r requirements.txt
 ```
 
-2. Execute a calculadora no terminal:
+2. *(Opcional)* Para conectar ao **Supabase (PostgreSQL)** em vez do SQLite local, crie um arquivo `.env` na raiz com a sua string de conexão:
+```env
+DATABASE_URL="postgresql://usuario:senha@host:5432/postgres"
+```
+
+### Modo 1: Versão Completa no Terminal (`Versao_3`)
 ```bash
 python3 "Versao_3/calculadora_v3.py"
 ```
+
+### Modo 2: API Web e Documentação Interativa (`Versao_3.1`)
+```bash
+uvicorn src.api:app --reload
+```
+Depois, acesse o navegador: **`http://127.0.0`**
 
 ## Testes Automatizados (`tests/`)
 O projeto conta com uma suíte de testes unitários construída com a biblioteca nativa `unittest` e `unittest.mock`, garantindo a integridade matemática e o isolamento do banco de dados:

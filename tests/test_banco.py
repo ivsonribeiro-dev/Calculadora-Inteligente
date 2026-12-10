@@ -18,12 +18,15 @@ class TestBancoDados(unittest.TestCase):
         """Executado ANTES de cada teste: cria um caminho de banco isolado."""
         self.banco_teste = os.path.join(os.path.dirname(__file__), 'temp.teste.db')
         self.patcher = patch('banco.caminho_do_banco', self.banco_teste)
+        self.patcher_pg = patch('banco.USANDO_POSTGRES', False)
         self.patcher.start()
+        self.patcher_pg.start()
         banco.inicializar_banco()
 
 
     def tearDown(self):
         """Executado DEPOIS de cada teste: desfaz o patch e apaga o banco temporário."""
+        self.patcher_pg.stop()
         self.patcher.stop()
         if os.path.exists(self.banco_teste):
             os.remove(self.banco_teste)

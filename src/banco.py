@@ -4,6 +4,15 @@ e operações no banco SQLite3.'''
 import os
 import sqlite3
 from datetime import datetime
+from dotenv import load_dotenv
+
+load_dotenv()
+
+DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+USANDO_POSTGRES = bool(DATABASE_URL)
+
+if USANDO_POSTGRES:
+    import psycopg
 
 
 # Define o caminho dinâmico do banco na pasta rais do projeto
@@ -12,8 +21,18 @@ caminho_do_banco = os.path.join(PASTA_ATUAL, 'calculadorav2.db')
 
 
 def conectar():
-    '''Abre e retorna uma conexão ativa com o banco de dados.'''
+    '''Retorna conexão com PostgreSQL (Supabase) se DATABASE_URL existir ou SQLite3 local.'''
+    if USANDO_POSTGRES:
+        return psycopg.connect(DATABASE_URL)
     return sqlite3.connect(caminho_do_banco)
+
+
+def _sql(query: str) -> str:
+    """Converte placeholders '?' (SQLite) para '%s' (PostgreSQL) quando necessário."""
+    return query.replace('?', '%s') if USANDO_POSTGRES else query
+
+
+ID_AUTO = 'SERIAL PRIMARY KEY' if USANDO_POSTGRES else 'INTEGER PRIMARY KEY AUTOINCREMENT'
 
 
 def inicializar_banco():
@@ -21,20 +40,20 @@ def inicializar_banco():
     conn = conectar()
     cursor = conn.cursor()
 
-    cursor.execute('''
+    cursor.execute(f'''
         CREATE TABLE IF NOT EXISTS historico (
-                   id INTEGER PRIMARY KEY AUTOINCREMENT,
-                   num1 REAL,
-                   operacao TEXT,
-                   num2 REAL,
-                   resultado REAL,
-                   data_hora TEXT
+            id {ID_AUTO},
+            num1 REAL,
+            operacao TEXT,
+            num2 REAL,
+            resultado REAL,
+            data_hora TEXT
         )
     ''')
 
-    cursor.execute ('''
+    cursor.execute (f'''
         CREATE TABLE IF NOT EXISTS historico_expressoes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id {ID_AUTO},
             tipo TEXT,
             coef_a REAL,
             coef_b REAL,
@@ -59,9 +78,9 @@ def inicializar_banco():
     else:
         total_inicial = resultado_banco[0]
 
-    cursor.execute('''
+    cursor.execute(f'''
         CREATE TABLE IF NOT EXISTS historico_conversoes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id {ID_AUTO},
             data_hora TEXT,
             origem TEXT,
             destino TEXT,
@@ -84,10 +103,10 @@ def salvar_operacao(num1, operacao, num2, resultado):
     agora = datetime.now().strftime('%d/%m/%Y %H:%M:%S')
     conn = conectar()
     cursor = conn.cursor()
-    cursor.execute(
-        'INSERT INTO historico (num1, operacao, num2, resultado, data_hora) VALUES (?, ?, ?, ?, ?)', 
-        (num1, operacao, num2, resultado, agora)
-    )
+    cursor.execute(_sql('''
+        INSERT INTO historico (num1, operacao, num2, resultado, data_hora) 
+        VALUES (?, ?, ?, ?, ?)
+    '''), (num1, operacao, num2, resultado, agora))
     conn.commit()
     conn.close()
 
@@ -116,7 +135,7 @@ def atualizar_acumulador(novo_total):
     """Atualiza o valor do resultado acumulado no banco de dados."""
     conn = conectar()
     cursor = conn.cursor()
-    cursor.execute('UPDATE resultado_acumulado SET acumulador = ? WHERE id = 1', (novo_total,))
+    cursor.execute(_sql('UPDATE resultado_acumulado SET acumulador = ? WHERE id = 1'), (novo_total,))
     conn.commit()
     conn.close()
 
@@ -128,10 +147,10 @@ def salvar_expressao(tipo, coef_a, coef_b, coef_c, resultado):
     agora = datetime.now().strftime('%d/%m/%Y %H:%M:%S')
     conn = conectar()
     cursor = conn.cursor()
-    cursor.execute(
-        'INSERT INTO historico_expressoes (tipo, coef_a, coef_b, coef_c, resultado, data_hora) VALUES (?, ?, ?, ?, ?, ?)',
-        (tipo, coef_a, coef_b, coef_c, resultado, agora)
-    )
+    cursor.execute(_sql('''
+        INSERT INTO historico_expressoes (tipo, coef_a, coef_b, coef_c, resultado, data_hora)
+        VALUES (?, ?, ?, ?, ?, ?)
+    '''), (tipo, coef_a, coef_b, coef_c, resultado, agora))
     conn.commit()
     conn.close()
 
@@ -162,10 +181,10 @@ def salvar_conversao(origem, destino, cotacao, valor_entrada, valor_convertido):
     agora = datetime.now().strftime('%d/%m/%Y %H:%M:%S')
     conn = conectar()
     cursor = conn.cursor()
-    cursor.execute('''
+    cursor.execute(_sql('''
         INSERT INTO historico_conversoes (data_hora, origem, destino, cotacao, valor_entrada, valor_convertido)
         VALUES (?, ?, ?, ?, ?, ?)
-    ''', (agora, origem, destino, cotacao, valor_entrada, valor_convertido))
+    '''), (agora, origem, destino, cotacao, valor_entrada, valor_convertido))
     conn.commit()
     conn.close()
 
