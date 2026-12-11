@@ -150,7 +150,7 @@ def calcular_fatorial(numero: int) -> int:
 
 def converter_moeda_api(valor: float, moeda: str, direcao: str = '1') -> dict:
     """
-    Consulta a cotação em tempo real na AwesomeAPI e salva a operação no banco.
+    Consulta a cotação em tempo real (AwesomeAPI com fallback) e salva a operação no banco.
     direcao '1': BRL -> Moeda Estrangeira
     direcao '2': Moeda Estrangeira -> BRL
     """
@@ -162,19 +162,40 @@ def converter_moeda_api(valor: float, moeda: str, direcao: str = '1') -> dict:
     if direcao not in ('1', '2'):
         raise ValueError("Direção inválida. Use '1' para (BRL -> Moeda) ou '2' para (Moeda -> BRL).")
 
-    url = f'https://economia.awesomeapi.com.br/json/last/{moeda}-BRL'
-    headers = {'User-Agent': 'CalculadoraInteligente/3.1'}
+    cotacao = None
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        'Accept': 'application/json',
+    }
 
-    resposta = httpx.get(url, headers=headers, timeout=10.0)
-    if resposta.status_code != 200:
-        raise ConnectionError(f'Falha ao consultar a AwesomeAPI.')
+    try:
+        url_awesome = f'https://economia.awesomeapi.com.br/json/last/{moeda}-BRL'
+        resp = httpx.get(url_awesome, headers=headers, timeout=8.0)
+        if resp.status_code == 200:
+            dados = resp.json()
+            chave = f'{moeda}BRL'
+            if chave in dados:
+                cotacao = float(dados[chave]['bid'])
+    except Exception:
+        pass
 
-    dados = resposta.json()
-    chave = f'{moeda}BRL'
-    if chave not in dados:
-        raise ConnectionError(f'Dados de cotação indisponíveis.')
+    if cotacao is None:
+        try:
+            if moeda in ('USD', 'EUR'):
+                url_fb = f'https://api.frankfurter.app/latest?from={moeda}&to=BRL'
+                resp_fb = httpx.get(url_fb, timeout=8.0)
+                if resp_fb.status_code == 200:
+                    cotacao = float(resp_fb.json()['rates']['BRL'])
+            elif moeda == 'BTC':
+                url_btc = 'https://api.coinbase.com/v2/prices/BTC-BRL/spot'
+                resp_btc = httpx.get(url_btc, timeout=8.0)
+                if resp_btc.status_code == 200:
+                    cotacao = float(resp_btc.json()['data']['amount'])
+        except Exception:
+            pass
 
-    cotacao = float(dados[chave]['bid'])
+    if cotacao is None:
+        raise ConnectionError('Falha ao consultar os serviços de cotação no momento.')
 
     if direcao == '1':
         origem, destino = 'BRL', moeda
