@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Inteligente</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧮</text></svg>">
+</head>
+<body>
+    <main class="container">
+        <header>
+            <h1>Calculadora Inteligente</h1>
+            <p>Aritmética, Equações e Câmbio em Tempo Real</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="basica">Calculadora</button>
+            <button class="tab-btn" data-tab="equacoes">Equações</button>
+            <button class="tab-btn" data-tab="moedas">Moedas</button>
+            <button class="tab-btn" data-tab="historico">Histórico</button>
+        </nav>
+
+        <section id="basica" class="tab-content active">
+            <h2>Operações Básicas e Avançadas</h2>
+            <div class="form-group">
+                <input type="number" id="num1" placeholder="Primeiro Número" step="any">
+                <select id="operacao">
+                    <option value="+">+ (Soma)</option>
+                    <option value="-">- (Subtração)</option>
+                    <option value="*">x (Multiplicação)</option>
+                    <option value="/">÷ (Divisão)</option>
+                    <option value="%">% (Resto)</option>
+                    <option value="raiz">√ (Raiz Quadrada do 1º)</option>
+                    <option value="fatorial">! (Fatorial do 1º)</option>
+                </select>
+                <input type="number" id="num2" placeholder="Segundo Número" step="any">
+            </div>
+            <button id="btn-calcular" class="btn-primary">Calcular</button>
+            <div id="resultado-basica" class="resultado-box"></div>
+        </section>
+
+        <section id="equacoes" class="tab-content">
+            <h2>Resolver Equações</h2>
+            <div class="form-group">
+                <select id="tipo-equacao">
+                    <option value="primeiro-grau">1º Grau (ax + b = 0)</option>
+                    <option value="bhaskara">2º Grau (ax² + bx + c = 0)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <input type="number" id="coef-a" placeholder="Coeficiente a" step="any">
+                <input type="number" id="coef-b" placeholder="Coeficiente b" step="any">
+                <input type="number" id="coef-c" placeholder="Coeficiente c (2º grau)" step="any">
+            </div>
+            <button id="btn-equacao" class="btn-primary">Resolver Equação</button>
+            <div id="resultado-equacoes" class="resultado-box"></div>
+        </section>
+
+        <section id="moedas" class="tab-content">
+            <h2>Conversor de Moedas (Ao Vivo)</h2>
+            <div class="form-group">
+                <input type="number" id="valor-moeda" placeholder="Valor a converter" step="any">
+                <select id="moeda-selecionada">
+                    <option value="USD">USD (Dólar Americano)</option>
+                    <option value="EUR">EUR (Euro)</option>
+                    <option value="BTC">BTC (Bitcoin)</option>
+                </select>>
+                <select id="direcao-moeda">
+                    <option value="1">Real (BRL) → Moeda</option>
+                    <option value="2">Moeda → Real (BRL)</option>
+                </select>
+            </div>
+            <button id="btn-converter" class="btn-primary">Converter Agora</button>
+            <div id="resultado-moedas" class="resultado-box"></div>
+        </section>
+
+        <section id="historico" class="tab-content">
+            <h2>Histórico de Operações</h2>
+            <div class="form-group">
+                <select id="tipo-historico">
+                    <option value="aritmetico">Contas Básicas & Avançadas</option>
+                    <option value="expressoes">Equações (1º e 2º Grau)</option>
+                    <option value="conversoes">Conversões de Moedas</option>
+                </select>
+                <button id="btn-atualizar-historico" class="btn-secondary">Atualizar</button>
+            </div>
+            <div class="tabela-wrapper">
+                <table id="tabela-historico">
+                    <thead id="historico-cabecalho"></thead>
+                    <tbody id="historico-corpo"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

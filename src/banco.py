@@ -43,9 +43,9 @@ def inicializar_banco():
     cursor.execute(f'''
         CREATE TABLE IF NOT EXISTS historico (
             id {ID_AUTO},
-            num1 REAL,
+            num1 TEXT,
             operacao TEXT,
-            num2 REAL,
+            num2 TEXT,
             resultado REAL,
             data_hora TEXT
         )

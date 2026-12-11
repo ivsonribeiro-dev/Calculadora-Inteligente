@@ -1,0 +1,197 @@
+const botoesAbas = document.querySelectorAll('.tab-btn');
+const conteudosAbas = document.querySelectorAll('.tab-content');
+
+botoesAbas.forEach((botao) => {
+    botao.addEventListener('click', () => {
+        botoesAbas.forEach((b) => b.classList.remove('active'));
+        conteudosAbas.forEach((c) => c.classList.remove('active'));
+
+        botao.classList.add('active');
+        const abaAlvo = document.getElementById(botao.dataset.tab);
+        abaAlvo.classList.add('active');
+
+        if (botao.dataset.tab === 'historico') {
+            carregarHistorico();
+        }
+    });
+});
+
+function exibirResultado(elementoId, mensagem, isErro = false) {
+    const box = document.getElementById(elementoId);
+    box.textContent = mensagem;
+    box.className = isErro ? 'resultado-box erro' : 'resultado-box sucesso';
+}
+
+const selectOperacao = document.getElementById('operacao');
+const inputNum2 = document.getElementById('num2');
+
+selectOperacao.addEventListener('change', () => {
+    const isUnaria = selectOperacao.value === 'raiz' || selectOperacao.value === 'fatorial';
+    inputNum2.style.display = isUnaria ? 'none' : 'block';
+    if (isUnaria) {
+        inputNum2.value = '';
+    }
+});
+
+document.getElementById('btn-calcular').addEventListener('click', async () => {
+    const num1 = document.getElementById('num1').value;
+    const operacao = document.getElementById('operacao').value;
+    const num2 = document.getElementById('num2').value;
+
+    if (num1 === '') {
+        exibirResultado('resultado-basica', 'Informe o primeiro número.', true);
+        return;
+    }
+
+    let url = '';
+    if (operacao === 'raiz') {
+        url = `/avancado/raiz?numero=${encodeURIComponent(num1)}`;
+    } else if (operacao === 'fatorial') {
+        url = `/avancado/fatorial?numero=${encodeURIComponent(num1)}`;
+    } else {
+        if (num2 === '') {
+            exibirResultado('resultado-basica', 'Informe o segundo número.', true);
+            return;
+        }
+        url = `/calcular?num1=${encodeURIComponent(num1)}&operacao=${encodeURIComponent(operacao)}&num2=${encodeURIComponent(num2)}`;
+    }
+
+    try {
+        const resposta = await fetch(url);
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            exibirResultado('resultado-basica', dados.detail || 'Erro ao calcular.', true);
+            return;
+        }
+
+        if (operacao === 'raiz' || operacao === 'fatorial') {
+            exibirResultado('resultado-basica', `${dados.expressao} = ${dados.resultado}`);
+        } else {
+            exibirResultado('resultado-basica', `${dados.conta} = ${dados.resultado_formatado}`);
+        }
+    } catch (erro) {
+        exibirResultado('resultado-basica', 'Falha de conexão com a API.', true);
+    }
+});
+
+const selectTipoEquacao = document.getElementById('tipo-equacao');
+const inputCoefC = document.getElementById('coef-c');
+
+function atualizarVisibilidadeCoefC() {
+    const isPrimeiroGrau = selectTipoEquacao.value == 'primeiro-grau';
+    inputCoefC.style.display = isPrimeiroGrau ? 'none' : 'block';
+    if (isPrimeiroGrau) {
+        inputCoefC.value = '';
+    }
+}
+
+selectTipoEquacao.addEventListener('change', atualizarVisibilidadeCoefC);
+atualizarVisibilidadeCoefC();
+
+document.getElementById('btn-equacao').addEventListener('click', async () => {
+    const tipo = document.getElementById('tipo-equacao').value;
+    const a = document.getElementById('coef-a').value;
+    const b = document.getElementById('coef-b').value;
+    const c = document.getElementById('coef-c').value;
+
+    if (a === '' || b === '' || tipo === 'bhaskara' && c === '') {
+        exibirResultado('resultado-equacoes', 'Preencha todos os coeficientes necessários.', true);
+        return;
+    }
+
+    const url = tipo === 'primeiro-grau'
+        ? `/equacoes/primeiro-grau?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`
+        : `/equacoes/bhaskara?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}&c=${encodeURIComponent(c)}`;
+
+    try {
+        const resposta = await fetch(url);
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            exibirResultado('resultado-equacoes', dados.detail || 'Erro ao resolver equação.', true);
+            return;
+        }
+        exibirResultado('resultado-equacoes', dados.resolucao);
+    } catch (erro) {
+        exibirResultado('resultado-equacoes', 'Falha de conexão com a API.', true);
+    }
+});
+
+document.getElementById('btn-converter').addEventListener('click', async () => {
+    const valor = document.getElementById('valor-moeda').value;
+    const moeda = document.getElementById('moeda-selecionada').value;
+    const direcao = document.getElementById('direcao-moeda').value;
+
+    if (valor === '' || Number(valor) <= 0) {
+        exibirResultado('resultado-moedas', 'Informe um valor maior que zero.', true);
+        return;
+    }
+
+    exibirResultado('resultado-moedas', 'Consultando cotação ao vivo...');
+
+    try {
+        const url = `/moedas/converter?valor=${encodeURIComponent(valor)}&moeda=${encodeURIComponent(moeda)}&direcao=${encodeURIComponent(direcao)}`;
+        const resposta = await fetch(url);
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            exibirResultado('resultado-moedas', dados.detail || 'Erro ao converter moeda.', true);
+            return;
+        }
+
+        const cotacaoFmt = Number(dados.cotacao).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const casas = dados.destino === 'BRL' ? 2 : 4;
+        const convertidoFmt = Number(dados.valor_convertido).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+
+        exibirResultado(
+            'resultado-moedas',
+            `Cotação: (${moeda}): ${cotacaoFmt}\nResultado: ${dados.valor_entrada} ${dados.origem} = ${convertidoFmt} ${dados.destino}`
+        );
+    } catch (erro) {
+        exibirResultado('resultado-moedas', 'Falha ao consultar serviço de câmbio.', true);
+    }
+});
+
+async function carregarHistorico() {
+    const tipo = document.getElementById('tipo-historico').value;
+    const cabecalho = document.getElementById('historico-cabecalho');
+    const corpo = document.getElementById('historico-corpo');
+
+    document.getElementById('tabela-historico').classList.toggle('centralizar-op', tipo === 'aritmetico');
+
+    corpo.innerHTML = '<tr><td colspan="6">Carregando registros...</td></tr>';
+
+    const colunasPorTipo = {
+        aritmetico: ['Nº 1', 'Operação', 'Nº 2', 'Resultado', 'Data / Hora'],
+        expressoes: ['Tipo', 'a', 'b', 'c', 'Resultado', 'Data / Hora'],
+        conversoes: ['Data / Hora', 'Origem', 'Destino', 'Cotação (R$)', 'Entrada → Convertido']
+    };
+
+    cabecalho.innerHTML = `<tr>${colunasPorTipo[tipo].map(col => `<th>${col}</th>`).join('')}</tr>`;
+
+    try {
+        const resposta = await fetch(`/historico/${tipo}`);
+        const dados = await resposta.json();
+
+        if (!dados.registros || dados.registros.length === 0) {
+            corpo.innerHTML = `<tr><td colspan="${colunasPorTipo[tipo].length}">Nenhum registro encontrado.</td></tr>`;
+            return;
+        }
+
+        corpo.innerHTML = dados.registros.map((reg) => {
+            if (tipo === 'aritmetico') {
+                return `<tr><td>${reg[0]}</td><td>${reg[1]}</td><td>${reg[2] ?? '-'}</td><td>${reg[3]}</td><td>${reg[4]}</td></tr>`;
+            }
+            if (tipo === 'expressoes') {
+                return `<tr><td>${reg[0]}</td><td>${reg[1]}</td><td>${reg[2]}</td><td>${reg[3] ?? '-'}</td><td>${reg[4]}</td><td>${reg[5]}</td></tr>`;
+            }
+            return `<tr><td>${reg[0]}</td><td>${reg[1]}</td><td>${reg[2]}</td><td>R$ ${Number(reg[3]).toFixed(2)}</td><td>${Number(reg[4]).toFixed(2)} → ${Number(reg[5]).toFixed(4)}</td></tr>`;
+        }).join('');
+    } catch (erro) {
+        corpo.innerHTML = '<tr><td colspan="5">Erro ao carregar histórico.</td></tr>';
+    }
+}
+
+document.getElementById('btn-atualizar-historico').addEventListener('click', carregarHistorico);
+document.getElementById('tipo-historico').addEventListener('change', carregarHistorico);

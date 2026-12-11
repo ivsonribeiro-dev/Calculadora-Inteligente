@@ -37,9 +37,9 @@ class TestBancoDados(unittest.TestCase):
         registros = banco.buscar_historico_aritmetico()
 
         self.assertEqual(len(registros), 1)
-        self.assertEqual(registros[0][0], 10)
+        self.assertEqual(registros[0][0], '10')
         self.assertEqual(registros[0][1], '+')
-        self.assertEqual(registros[0][2], 5)
+        self.assertEqual(registros[0][2], '5')
         self.assertEqual(registros[0][3], 15)
 
 

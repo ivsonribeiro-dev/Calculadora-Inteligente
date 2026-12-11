@@ -18,7 +18,7 @@ class TestApiEndpoints(unittest.TestCase):
 
 
     def test_status_api(self):
-        resp = self.client.get('/')
+        resp = self.client.get('/status')
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()['status'], 'online')
 

@@ -3,6 +3,8 @@
 import os
 import sys
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -18,8 +20,14 @@ app = FastAPI(
     version='3.1.0',
 )
 
+PASTA_STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
+app.mount('/static', StaticFiles(directory=PASTA_STATIC), name='static')
 
-@app.get('/', tags=['Status'])
+@app.get('/', tags=['Interface'])
+def pagina_inicial():
+    return FileResponse(os.path.join(PASTA_STATIC, 'index.html'))
+
+@app.get('/status', tags=['Status'])
 def status_api():
     return {'status': 'online', 'versao': '3.1.0', 'docs': '/docs'}
 
