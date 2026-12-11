@@ -5,6 +5,7 @@ import os
 import sqlite3
 from datetime import datetime
 from dotenv import load_dotenv
+from zoneinfo import ZoneInfo
 
 load_dotenv()
 
@@ -94,13 +95,16 @@ def inicializar_banco():
     conn.close()
     return total_inicial
 
+def agora_brasil() -> str:
+    """Retorna data e hora atual no fuso horário de Brasília/Recife (UTC-3)."""
+    return datetime.now(ZoneInfo('America/Sao_Paulo')).strftime('%d/%m/%Y %H:%M:%S')
 
 # Operações Aritméticas
 
 
 def salvar_operacao(num1, operacao, num2, resultado):
     '''Registra uma operação básica no histórico com data e hora.'''
-    agora = datetime.now().strftime('%d/%m/%Y %H:%M:%S')
+    agora = agora_brasil()
     conn = conectar()
     cursor = conn.cursor()
     cursor.execute(_sql('''
@@ -144,7 +148,7 @@ def atualizar_acumulador(novo_total):
 
 def salvar_expressao(tipo, coef_a, coef_b, coef_c, resultado):
     """Registra uma equação do 1° ou 2° grau no histórico separado."""
-    agora = datetime.now().strftime('%d/%m/%Y %H:%M:%S')
+    agora = agora_brasil()
     conn = conectar()
     cursor = conn.cursor()
     cursor.execute(_sql('''
@@ -178,7 +182,7 @@ def limpar_historico_expressoes():
 
 def salvar_conversao(origem, destino, cotacao, valor_entrada, valor_convertido):
     """Registra uma conversão de moeda e sua cotação no histórico."""
-    agora = datetime.now().strftime('%d/%m/%Y %H:%M:%S')
+    agora = agora_brasil()
     conn = conectar()
     cursor = conn.cursor()
     cursor.execute(_sql('''

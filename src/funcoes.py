@@ -182,8 +182,8 @@ def converter_moeda_api(valor: float, moeda: str, direcao: str = '1') -> dict:
     if cotacao is None:
         try:
             if moeda in ('USD', 'EUR'):
-                url_fb = f'https://api.frankfurter.app/latest?from={moeda}&to=BRL'
-                resp_fb = httpx.get(url_fb, timeout=8.0)
+                url_fb = 'https://' + f'https://er-api.com{moeda}'
+                resp_fb = httpx.get(url_fb, timeout=8.0, follow_redirects=True)
                 if resp_fb.status_code == 200:
                     cotacao = float(resp_fb.json()['rates']['BRL'])
             elif moeda == 'BTC':
