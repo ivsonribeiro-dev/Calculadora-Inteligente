@@ -33,6 +33,15 @@ header h1 {
     font-size: 1.8rem;
 }
 
+.logo-principal {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    margin: 0 auto 0.75rem auto;
+    border-radius: 14px;
+}
+
 header p {
     color: #94a3b8;
     font-size: 0.95rem;

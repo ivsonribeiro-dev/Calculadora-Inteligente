@@ -22,6 +22,19 @@ function exibirResultado(elementoId, mensagem, isErro = false) {
     box.className = isErro ? 'resultado-box erro' : 'resultado-box sucesso';
 }
 
+function formatarImaginario(texto) {
+    return String(texto).replace(/j/g, 'i');
+}
+
+function montarExpressaoEquacao(tipo, a, b, c) {
+    const sinalB = Number(b) >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+    if (String(tipo).includes('1')) {
+        return `${a}x ${sinalB} = 0`;
+    }
+    const sinalC = Number(c) >= 0 ? `+ ${c}` : `- ${Math.abs(c)}`;
+    return `${a}x² ${sinalB}x ${sinalC} = 0`;
+}
+
 const selectOperacao = document.getElementById('operacao');
 const inputNum2 = document.getElementById('num2');
 
@@ -112,7 +125,7 @@ document.getElementById('btn-equacao').addEventListener('click', async () => {
             exibirResultado('resultado-equacoes', dados.detail || 'Erro ao resolver equação.', true);
             return;
         }
-        exibirResultado('resultado-equacoes', dados.resolucao);
+        exibirResultado('resultado-equacoes', formatarImaginario(dados.resolucao));
     } catch (erro) {
         exibirResultado('resultado-equacoes', 'Falha de conexão com a API.', true);
     }
@@ -164,7 +177,7 @@ async function carregarHistorico() {
 
     const colunasPorTipo = {
         aritmetico: ['Nº 1', 'Operação', 'Nº 2', 'Resultado', 'Data / Hora'],
-        expressoes: ['Tipo', 'a', 'b', 'c', 'Resultado', 'Data / Hora'],
+        expressoes: ['Tipo', 'Expressão', 'Resultado', 'Data / Hora'],
         conversoes: ['Data / Hora', 'Origem', 'Destino', 'Cotação (R$)', 'Entrada → Convertido']
     };
 
@@ -184,7 +197,14 @@ async function carregarHistorico() {
                 return `<tr><td>${reg[0]}</td><td>${reg[1]}</td><td>${reg[2] ?? '-'}</td><td>${reg[3]}</td><td>${reg[4]}</td></tr>`;
             }
             if (tipo === 'expressoes') {
-                return `<tr><td>${reg[0]}</td><td>${reg[1]}</td><td>${reg[2]}</td><td>${reg[3] ?? '-'}</td><td>${reg[4]}</td><td>${reg[5]}</td></tr>`;
+                const expressao = montarExpressaoEquacao(reg[0], reg[1], reg[2], reg[3]);
+                const resultadoLimpo = formatarImaginario(reg[4]);
+                return `<tr>
+                    <td>${reg[0]}</td>
+                    <td>${expressao}</td>
+                    <td>${resultadoLimpo}</td>
+                    <td>${reg[5]}</td>
+                </tr>`;
             }
             return `<tr><td>${reg[0]}</td><td>${reg[1]}</td><td>${reg[2]}</td><td>R$ ${Number(reg[3]).toFixed(2)}</td><td>${Number(reg[4]).toFixed(2)} → ${Number(reg[5]).toFixed(4)}</td></tr>`;
         }).join('');
