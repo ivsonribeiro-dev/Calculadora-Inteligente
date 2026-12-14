@@ -64,7 +64,7 @@ class TestFuncoesMatematicas(unittest.TestCase):
         self.assertEqual(res['origem'], 'BRL')
         self.assertEqual(res['destino'], 'USD')
         self.assertEqual(res['valor_convertido'], 20.0)
-        mock_salvar.assert_called_once_with('global', 'BRL', 'USD', 5.0, 100, 20.0)
+        mock_salvar.assert_called_once_with('BRL', 'USD', 5.0, 100, 20.0, device_id='global')
 
 
     @patch('funcoes.salvar_conversao')
@@ -78,7 +78,7 @@ class TestFuncoesMatematicas(unittest.TestCase):
         self.assertEqual(res['origem'], 'USD')
         self.assertEqual(res['destino'], 'BRL')
         self.assertEqual(res['valor_convertido'], 50.0)
-        mock_salvar.assert_called_once_with('global', 'USD', 'BRL', 5.0, 10, 50.0)
+        mock_salvar.assert_called_once_with('USD', 'BRL', 5.0, 10, 50.0, device_id='global')
 
 
     def test_converter_moeda_invalida(self):

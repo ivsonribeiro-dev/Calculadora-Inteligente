@@ -84,7 +84,7 @@ def bhaskara(coef_a, coef_b, coef_c, device_id: str = 'global') -> str:
             txt_res_banco = f"x = {txt_x1}"
         else:
             txt_res_banco = f"x¹={txt_x1} x²={txt_x2}"
-        salvar_expressao(device_id, '2° grau', coef_a, coef_b, coef_c, txt_res_banco)
+        salvar_expressao('2° grau', coef_a, coef_b, coef_c, txt_res_banco, device_id=device_id)
     except Exception as erro_banco:
         print(f"\n\033[1;31mAviso: Não foi possível salvar no histórico.({erro_banco})\033[m")
         linha()
@@ -126,7 +126,7 @@ def primeiro_grau(coef_a, coef_b, device_id: str = 'global') -> str:
     txt_res_banco = f"x = {formatar_resultado(resultado_x)}"
 
     try:
-        salvar_expressao(device_id, '1° grau', coef_a, coef_b, None, txt_res_banco)
+        salvar_expressao('1° grau', coef_a, coef_b, None, txt_res_banco, device_id=device_id)
     except Exception as erro_banco:
         print(f"\n\033[1;31mAviso: Não foi possível salvar no histórico.({erro_banco})\033[m")
         linha()
@@ -204,7 +204,7 @@ def converter_moeda_api(valor: float, moeda: str, direcao: str = '1', device_id:
         origem, destino = moeda, 'BRL'
         convertido = valor * cotacao
 
-    salvar_conversao(device_id, origem, destino, cotacao, valor, convertido)
+    salvar_conversao(origem, destino, cotacao, valor, convertido, device_id=device_id)
 
     return {
         'origem': origem,
