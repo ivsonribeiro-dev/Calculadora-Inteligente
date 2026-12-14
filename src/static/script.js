@@ -1,3 +1,16 @@
+function obterDeviceId() {
+    let id = localStorage.getItem(calculadora_device_id);
+    if (!id) {
+        id = (typeof crypto !== 'undefined' && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : 'dev-' + Date.now() + '-' + Math.random().toString(36).substring(2, 10);
+        localStorage.setItem('calculadora_device_id', id);
+    }
+    return id;
+}
+
+const DEVICE_ID = obterDeviceId();
+
 const botoesAbas = document.querySelectorAll('.tab-btn');
 const conteudosAbas = document.querySelectorAll('.tab-content');
 
@@ -70,7 +83,9 @@ document.getElementById('btn-calcular').addEventListener('click', async () => {
     }
 
     try {
-        const resposta = await fetch(url);
+        const resposta = await fetch(url, {
+            headers: {'X-Device-ID': DEVICE_ID}
+        });
         const dados = await resposta.json();
 
         if (!resposta.ok) {
@@ -118,7 +133,9 @@ document.getElementById('btn-equacao').addEventListener('click', async () => {
         : `/equacoes/bhaskara?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}&c=${encodeURIComponent(c)}`;
 
     try {
-        const resposta = await fetch(url);
+        const resposta = await fetch(url, {
+            headers: {'X-Device-ID': DEVICE_ID}
+        });
         const dados = await resposta.json();
 
         if (!resposta.ok) {
@@ -145,7 +162,9 @@ document.getElementById('btn-converter').addEventListener('click', async () => {
 
     try {
         const url = `/moedas/converter?valor=${encodeURIComponent(valor)}&moeda=${encodeURIComponent(moeda)}&direcao=${encodeURIComponent(direcao)}`;
-        const resposta = await fetch(url);
+        const resposta = await fetch(url, {
+            headers: {'X-Device-ID': DEVICE_ID}
+        });
         const dados = await resposta.json();
 
         if (!resposta.ok) {
@@ -184,7 +203,9 @@ async function carregarHistorico() {
     cabecalho.innerHTML = `<tr>${colunasPorTipo[tipo].map(col => `<th>${col}</th>`).join('')}</tr>`;
 
     try {
-        const resposta = await fetch(`/historico/${tipo}`);
+        const resposta = await fetch(`/historico/${tipo}`, {
+            headers: {'X-Device-ID': DEVICE_ID}
+        });
         const dados = await resposta.json();
 
         if (!dados.registros || dados.registros.length === 0) {
@@ -230,7 +251,10 @@ document.getElementById('btn-limpar-historico').addEventListener('click', async 
     }
 
     try {
-        const resposta = await fetch(`/historico/${tipoAlvo}`, {method: 'DELETE' });
+        const resposta = await fetch(`/historico/${tipoAlvo}`, {
+            method: 'DELETE',
+            headers: {'X-Device-ID': DEVICE_ID} 
+        });
         const dados = await resposta.json();
 
         if (!resposta.ok) {

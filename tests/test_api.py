@@ -28,7 +28,7 @@ class TestApiEndpoints(unittest.TestCase):
         resp = self.client.get('/calcular', params={'num1': 10, 'operacao': '+', 'num2': 5})
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()['resultado'], 15.0)
-        mock_salvar.assert_called_once_with(10.0, '+', 5.0, 15.0)
+        mock_salvar.assert_called_once_with(10.0, '+', 5.0, 15.0, device_id='global')
 
 
     def test_calcular_divisao_por_zero(self):
@@ -61,7 +61,7 @@ class TestApiEndpoints(unittest.TestCase):
         )
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()['valor_convertido'], 500.0)
-        mock_api.assert_called_once_with(100.0, 'USD', '2')
+        mock_api.assert_called_once_with(100.0, 'USD', '2', device_id='global')
 
     @patch('api.limpar_historico_aritmetico')
     def test_limpar_historico_individual(self, mock_limpar):

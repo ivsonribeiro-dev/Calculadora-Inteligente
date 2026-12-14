@@ -2,7 +2,7 @@
 
 import os
 import sys
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Header
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -41,7 +41,12 @@ def status_api():
     return {'status': 'online', 'versao': '3.1.0', 'docs': '/docs'}
 
 @app.get('/calcular', tags=['Operações Básicas'])
-def calcular_operacao(num1: float, operacao: str, num2: float):
+def calcular_operacao(
+    num1: float, 
+    operacao: str, 
+    num2: float, 
+    x_device_id: str = Header(default='global'),
+):
     if operacao == '+':
         resultado = num1 + num2
     elif operacao == '-':
@@ -59,7 +64,7 @@ def calcular_operacao(num1: float, operacao: str, num2: float):
     else:
         raise HTTPException(status_code=400, detail="Use: +, -, *, / ou %")
 
-    salvar_operacao(num1, operacao, num2, resultado)
+    salvar_operacao(num1, operacao, num2, resultado, device_id=x_device_id)
     return {
         'conta': f'{formatar_numero(num1)} {operacao} {formatar_numero(num2)}',
         'resultado': resultado,
@@ -67,101 +72,115 @@ def calcular_operacao(num1: float, operacao: str, num2: float):
     }
 
 @app.get('/avancado/raiz', tags=['Operações Avançadas'])
-def rota_raiz(numero: float, rotulo: str | None = None):
+def rota_raiz(numero: float, rotulo: str | None = None, x_device_id: str = Header(default='global')):
     try:
         resultado = calcular_raiz(numero)
     except ValueError as erro:
         raise HTTPException(status_code=400, detail=str(erro))
     
     exibicao = rotulo.strip() if (rotulo and rotulo.strip()) else f'√{formatar_numero(numero)}'
-    salvar_operacao(exibicao, '√', None, resultado)
+    salvar_operacao(exibicao, '√', None, resultado, device_id=x_device_id)
     return {
         'expressao': exibicao,
         'resultado': resultado,
     }
 
 @app.get('/avancado/fatorial', tags=['Operações Avançadas'])
-def rota_fatorial(numero: int):
+def rota_fatorial(numero: int, x_device_id: str = Header(default='global')):
     try:
         resultado = calcular_fatorial(numero)
     except ValueError as erro:
         raise HTTPException(status_code=400, detail=str(erro))
 
     exibicao = f'{numero}!'
-    salvar_operacao(exibicao, '!', None, resultado)
+    salvar_operacao(exibicao, '!', None, resultado, device_id=x_device_id)
     return {
         'expressao': exibicao,
         'resultado': resultado,
     }
 
 @app.get('/equacoes/primeiro-grau', tags=['Equações'])
-def rota_primeiro_grau(a: float, b: float):
+def rota_primeiro_grau(
+    a: float, 
+    b: float,
+    x_device_id: str = Header(default='global'),
+):
     if a == 0:
         raise HTTPException(status_code=400, detail="O coeficiente 'a' não pode ser igual a zero")
     
-    resolucao = primeiro_grau(a, b)
+    resolucao = primeiro_grau(a, b, device_id=x_device_id)
     return {
         'tipo': '1º Grau',
         'resolucao': resolucao.strip()
     }
 
 @app.get('/equacoes/bhaskara', tags=['Equações'])
-def rota_bhaskara(a: float, b: float, c: float):
+def rota_bhaskara(
+    a: float, 
+    b: float, 
+    c: float,
+    x_device_id: str = Header(default='global'),
+):
     if a == 0:
         raise HTTPException(status_code=400, detail="O coeficiente 'a' não pode ser igual a zero")
 
-    resolucao = bhaskara(a, b, c)
+    resolucao = bhaskara(a, b, c, device_id=x_device_id)
     return {
         'tipo': '2º Grau',
         'resolucao': resolucao.strip()
     }
 
 @app.get('/moedas/converter', tags=['Câmbio (AwesomeAPI)'])
-def rota_converter_moeda(valor: float, moeda: str = 'USD', direcao: str = '1'):
+def rota_converter_moeda(
+    valor: float, 
+    moeda: str = 'USD', 
+    direcao: str = '1',
+    x_device_id: str = Header(default='global'),
+):
     try:
-        return converter_moeda_api(valor, moeda, direcao)
+        return converter_moeda_api(valor, moeda, direcao, device_id=x_device_id)
     except ValueError as erro:
         raise HTTPException(status_code=400, detail=str(erro))
     except ConnectionError as erro:
         raise HTTPException(status_code=502, detail=str(erro))
 
 @app.get('/historico/aritmetico', tags=['Histórico'])
-def rota_historico_aritmetico():
-    linhas = buscar_historico_aritmetico()
+def rota_historico_aritmetico(x_device_id: str = Header(default='global')):
+    linhas = buscar_historico_aritmetico(device_id=x_device_id)
     return {
         'total': len(linhas),
         'registros': linhas
     }
 
 @app.get('/historico/expressoes', tags=['Histórico'])
-def rota_historico_expressoes():
-    linhas = buscar_historico_expressoes()
+def rota_historico_expressoes(x_device_id: str = Header(default='global')):
+    linhas = buscar_historico_expressoes(device_id=x_device_id)
     return {
         'total': len(linhas),
         'registros': linhas
     }
 
 @app.get('/historico/conversoes', tags=['Histórico'])
-def rota_historico_conversoes():
-    linhas = buscar_historico_conversoes()
+def rota_historico_conversoes(x_device_id: str = Header(default='global')):
+    linhas = buscar_historico_conversoes(device_id=x_device_id)
     return {
         'total': len(linhas),
         'registros': linhas
     }
 
 @app.delete('/historico/{tipo}', tags=['Histórico'])
-def rota_limpar_historico(tipo: str):
+def rota_limpar_historico(tipo: str, x_device_id: str = Header(default='global')):
     if tipo == 'aritmetico':
-        limpar_historico_aritmetico()
+        limpar_historico_aritmetico(device_id=x_device_id)
         return {'mensagem': 'Histórico aritmético limpo com sucesso.'}
     elif tipo == 'expressoes':
-        limpar_historico_expressoes()
+        limpar_historico_expressoes(device_id=x_device_id)
         return {'mensagem': 'Histórico de equações limpo com sucesso.'}
     elif tipo == 'conversoes':
-        limpar_historico_conversoes()
+        limpar_historico_conversoes(device_id=x_device_id)
         return {'mensagem': 'Histórico de conversões limpo com sucesso.'}
     elif tipo == 'todos':
-        limpar_todos_historicos()
+        limpar_todos_historicos(device_id=x_device_id)
         return{'mensagem': 'Todos os históricos foram limpos com sucesso.'}
     else:
         raise HTTPException(

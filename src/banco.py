@@ -43,6 +43,7 @@ def inicializar_banco():
 
     cursor.execute(f'''
         CREATE TABLE IF NOT EXISTS historico (
+            device_id TEXT DEFAULT 'global',
             id {ID_AUTO},
             num1 TEXT,
             operacao TEXT,
@@ -54,6 +55,7 @@ def inicializar_banco():
 
     cursor.execute (f'''
         CREATE TABLE IF NOT EXISTS historico_expressoes (
+            device_id TEXT DEFAULT 'global',
             id {ID_AUTO},
             tipo TEXT,
             coef_a REAL,
@@ -81,6 +83,7 @@ def inicializar_banco():
 
     cursor.execute(f'''
         CREATE TABLE IF NOT EXISTS historico_conversoes (
+            device_id TEXT DEFAULT 'global',
             id {ID_AUTO},
             data_hora TEXT,
             origem TEXT,
@@ -102,34 +105,37 @@ def agora_brasil() -> str:
 # Operações Aritméticas
 
 
-def salvar_operacao(num1, operacao, num2, resultado):
+def salvar_operacao(num1, operacao, num2, resultado, device_id: str = 'global'):
     '''Registra uma operação básica no histórico com data e hora.'''
     agora = agora_brasil()
     conn = conectar()
     cursor = conn.cursor()
     cursor.execute(_sql('''
-        INSERT INTO historico (num1, operacao, num2, resultado, data_hora) 
-        VALUES (?, ?, ?, ?, ?)
-    '''), (num1, operacao, num2, resultado, agora))
+        INSERT INTO historico (device_id, num1, operacao, num2, resultado, data_hora) 
+        VALUES (?, ?, ?, ?, ?, ?)
+    '''), (device_id, num1, operacao, num2, resultado, agora))
     conn.commit()
     conn.close()
 
 
-def buscar_historico_aritmetico():
+def buscar_historico_aritmetico(device_id: str = 'global'):
     '''Retorna todos os registros do histórico de operações básicas.'''
     conn = conectar()
     cursor = conn.cursor()
-    cursor.execute('SELECT num1, operacao, num2, resultado, data_hora FROM historico')
+    cursor.execute(
+        _sql('SELECT num1, operacao, num2, resultado, data_hora FROM historico WHERE device_id = ?'),
+        (device_id,),
+    )
     linhas = cursor.fetchall()
     conn.close()
     return linhas
 
 
-def limpar_historico_aritmetico():
+def limpar_historico_aritmetico(device_id: str = 'global'):
     """Apaga o histórico aritmético e zera o acumulador no banco."""
     conn = conectar()
     cursor = conn.cursor()
-    cursor.execute('DELETE FROM historico')
+    cursor.execute(_sql('DELETE FROM historico WHERE device_id = ?'), (device_id,))
     cursor.execute('UPDATE resultado_acumulado SET acumulador = 0.0 WHERE id = 1')
     conn.commit()
     conn.close()
@@ -146,84 +152,91 @@ def atualizar_acumulador(novo_total):
 
 # Operações de Expressões / Equações
 
-def salvar_expressao(tipo, coef_a, coef_b, coef_c, resultado):
+def salvar_expressao(tipo, coef_a, coef_b, coef_c, resultado, device_id: str = 'global'):
     """Registra uma equação do 1° ou 2° grau no histórico separado."""
     agora = agora_brasil()
     conn = conectar()
     cursor = conn.cursor()
     cursor.execute(_sql('''
-        INSERT INTO historico_expressoes (tipo, coef_a, coef_b, coef_c, resultado, data_hora)
-        VALUES (?, ?, ?, ?, ?, ?)
-    '''), (tipo, coef_a, coef_b, coef_c, resultado, agora))
+        INSERT INTO historico_expressoes (device_id, tipo, coef_a, coef_b, coef_c, resultado, data_hora)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    '''), (device_id, tipo, coef_a, coef_b, coef_c, resultado, agora))
     conn.commit()
     conn.close()
 
 
-def buscar_historico_expressoes():
+def buscar_historico_expressoes(device_id: str = 'global'):
     """Retorna todos os registros do histórico de equações."""
     conn = conectar()
     cursor = conn.cursor()
-    cursor.execute('SELECT tipo, coef_a, coef_b, coef_c, resultado, data_hora FROM historico_expressoes')
+    cursor.execute(
+        _sql('SELECT tipo, coef_a, coef_b, coef_c, resultado, data_hora FROM historico_expressoes WHERE device_id = ?'),
+        (device_id,),
+    )
     linhas = cursor.fetchall()
     conn.close()
     return linhas
 
 
-def limpar_historico_expressoes():
+def limpar_historico_expressoes(device_id: str = 'global'):
     """Apaga todos os registros da tabela de equações."""
     conn = conectar()
     cursor = conn.cursor()
-    cursor.execute('DELETE FROM historico_expressoes')
+    cursor.execute(_sql('DELETE FROM historico_expressoes WHERE device_id = ?'), (device_id,))
     conn.commit()
     conn.close()
 
 
 # Conversão de Moedas
 
-def salvar_conversao(origem, destino, cotacao, valor_entrada, valor_convertido):
+def salvar_conversao(origem, destino, cotacao, valor_entrada, valor_convertido, device_id: str = 'global'):
     """Registra uma conversão de moeda e sua cotação no histórico."""
     agora = agora_brasil()
     conn = conectar()
     cursor = conn.cursor()
     cursor.execute(_sql('''
-        INSERT INTO historico_conversoes (data_hora, origem, destino, cotacao, valor_entrada, valor_convertido)
-        VALUES (?, ?, ?, ?, ?, ?)
-    '''), (agora, origem, destino, cotacao, valor_entrada, valor_convertido))
+        INSERT INTO historico_conversoes (device_id, data_hora, origem, destino, cotacao, valor_entrada, valor_convertido)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    '''), (device_id, agora, origem, destino, cotacao, valor_entrada, valor_convertido))
     conn.commit()
     conn.close()
 
 
-def buscar_historico_conversoes():
+def buscar_historico_conversoes(device_id: str = 'global'):
     """Retorna todas as conversões salvas da mais recente para a mais antiga."""
     conn = conectar()
     cursor = conn.cursor()
-    cursor.execute('''
-        SELECT data_hora, origem, destino, cotacao, valor_entrada, valor_convertido 
-        FROM historico_conversoes
-        ORDER BY id DESC
-    ''')
+    cursor.execute(
+        _sql('''
+            SELECT data_hora, origem, destino, cotacao, valor_entrada, valor_convertido 
+            FROM historico_conversoes 
+            WHERE device_id = ?
+            ORDER BY id DESC
+        '''),
+        (device_id,),
+    )
     registros = cursor.fetchall()
     conn.close()
     return registros
 
 
-def limpar_historico_conversoes():
+def limpar_historico_conversoes(device_id: str = 'global'):
     """Apaga todos os registros da tabela historico_conversoes."""
     conn = conectar()
     cursor = conn.cursor()
-    cursor.execute('DELETE FROM historico_conversoes')
+    cursor.execute(_sql('DELETE FROM historico_conversoes WHERE device_id = ?'), (device_id,))
     conn.commit()
     conn.close()
 
 
 # Limpar todos os históricos
 
-def limpar_todos_historicos():
+def limpar_todos_historicos(device_id: str = 'global'):
     """Apaga todos os registros das três tabelas de histórico em uma única transação."""
     conn = conectar()
     cursor = conn.cursor()
-    cursor.execute('DELETE FROM historico')
-    cursor.execute('DELETE FROM historico_expressoes')
-    cursor.execute('DELETE FROM historico_conversoes')
+    cursor.execute(_sql('DELETE FROM historico WHERE device_id = ?'), (device_id,))
+    cursor.execute(_sql('DELETE FROM historico_expressoes WHERE device_id = ?'), (device_id,))
+    cursor.execute(_sql('DELETE FROM historico_conversoes WHERE device_id = ?'), (device_id,))
     conn.commit()
     conn.close()

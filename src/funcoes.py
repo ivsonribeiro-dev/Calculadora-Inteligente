@@ -9,7 +9,7 @@ from time import sleep
 from utils import formatar_equacao, formatar_resultado, linha
 
 
-def bhaskara(coef_a, coef_b, coef_c):
+def bhaskara(coef_a, coef_b, coef_c, device_id: str = 'global') -> str:
     '''Calcula as raízes reais ou complexas de uma equação do 2º grau.'''
     if coef_a == 0:
         return ("\033[1;31mO coeficiente 'a' não pode ser igual a zero.\033[m")
@@ -84,7 +84,7 @@ def bhaskara(coef_a, coef_b, coef_c):
             txt_res_banco = f"x = {txt_x1}"
         else:
             txt_res_banco = f"x¹={txt_x1} x²={txt_x2}"
-        salvar_expressao('2° grau', coef_a, coef_b, coef_c, txt_res_banco)
+        salvar_expressao(device_id, '2° grau', coef_a, coef_b, coef_c, txt_res_banco)
     except Exception as erro_banco:
         print(f"\n\033[1;31mAviso: Não foi possível salvar no histórico.({erro_banco})\033[m")
         linha()
@@ -100,7 +100,7 @@ def bhaskara(coef_a, coef_b, coef_c):
         return (f'As raizes da equação são reais: \n x¹ = {formatar_resultado(x1)}\n x² = {formatar_resultado(x2)}')
 
 
-def primeiro_grau(coef_a, coef_b):
+def primeiro_grau(coef_a, coef_b, device_id: str = 'global') -> str:
     '''Calcula a raiz de uma equação do 1º grau.'''
     if coef_a == 0:
         print('\033[1;31mO coeficiente "a" não pode ser igual a zero.\033[m')
@@ -126,7 +126,7 @@ def primeiro_grau(coef_a, coef_b):
     txt_res_banco = f"x = {formatar_resultado(resultado_x)}"
 
     try:
-        salvar_expressao('1° grau', coef_a, coef_b, None, txt_res_banco)
+        salvar_expressao(device_id, '1° grau', coef_a, coef_b, None, txt_res_banco)
     except Exception as erro_banco:
         print(f"\n\033[1;31mAviso: Não foi possível salvar no histórico.({erro_banco})\033[m")
         linha()
@@ -148,7 +148,7 @@ def calcular_fatorial(numero: int) -> int:
     return math.factorial(int(numero))
 
 
-def converter_moeda_api(valor: float, moeda: str, direcao: str = '1') -> dict:
+def converter_moeda_api(valor: float, moeda: str, direcao: str = '1', device_id: str = 'global') -> dict:
     """
     Consulta a cotação em tempo real (AwesomeAPI com fallback) e salva a operação no banco.
     direcao '1': BRL -> Moeda Estrangeira
@@ -204,7 +204,7 @@ def converter_moeda_api(valor: float, moeda: str, direcao: str = '1') -> dict:
         origem, destino = moeda, 'BRL'
         convertido = valor * cotacao
 
-    salvar_conversao(origem, destino, cotacao, valor, convertido)
+    salvar_conversao(device_id, origem, destino, cotacao, valor, convertido)
 
     return {
         'origem': origem,
