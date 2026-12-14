@@ -1,5 +1,5 @@
 function obterDeviceId() {
-    let id = localStorage.getItem(calculadora_device_id);
+    let id = localStorage.getItem('calculadora_device_id');
     if (!id) {
         id = (typeof crypto !== 'undefined' && crypto.randomUUID)
             ? crypto.randomUUID()
