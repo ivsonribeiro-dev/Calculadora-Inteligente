@@ -62,3 +62,20 @@ class TestApiEndpoints(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()['valor_convertido'], 500.0)
         mock_api.assert_called_once_with(100.0, 'USD', '2')
+
+    @patch('api.limpar_historico_aritmetico')
+    def test_limpar_historico_individual(self, mock_limpar):
+        resp = self.client.delete('/historico/aritmetico')
+        self.assertEqual(resp.status_code, 200)
+        mock_limpar.assert_called_once()
+
+    @patch('api.limpar_todos_historicos')
+    def test_limpar_todos_historicos_api(self, mock_limpar_todos):
+        resp = self.client.delete('/historico/todos')
+        self.assertEqual(resp.status_code, 200)
+        mock_limpar_todos.assert_called_once()
+
+
+    def test_limpar_historico_tipo_invalido(self):
+        resp = self.client.delete('/historico/qualquer_coisa')
+        self.assertEqual(resp.status_code, 400)

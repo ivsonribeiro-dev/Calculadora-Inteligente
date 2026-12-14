@@ -215,3 +215,32 @@ async function carregarHistorico() {
 
 document.getElementById('btn-atualizar-historico').addEventListener('click', carregarHistorico);
 document.getElementById('tipo-historico').addEventListener('change', carregarHistorico);
+
+document.getElementById('btn-limpar-historico').addEventListener('click', async () => {
+    const limparTodos = document.getElementById('check-limpar-todos').checked;
+    const selectTipo = document.getElementById('tipo-historico');
+    const tipoAlvo = limparTodos ? 'todos' : selectTipo.value;
+
+    const nomeAmigavel = limparTodos
+        ? 'TODOS os históricos do sistema'
+        : `o histórico de "${selectTipo.options[selectTipo.selectedIndex].text}"`;
+    
+    if (!confirm(`Tem certeza que deseja apagar ${nomeAmigavel}? Essa ação não pode ser desfeita.`)) {
+        return
+    }
+
+    try {
+        const resposta = await fetch(`/historico/${tipoAlvo}`, {method: 'DELETE' });
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            alert(dados.detail || 'Erro ao limpar histórico.');
+            return
+        }
+        
+        document.getElementById('check-limpar-todos').checked = false;
+        await carregarHistorico();
+    } catch (erro) {
+        alert('Falha de conexão com a API ao limpar histórico.');
+    }
+});

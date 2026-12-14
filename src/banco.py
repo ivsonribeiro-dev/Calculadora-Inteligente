@@ -214,3 +214,16 @@ def limpar_historico_conversoes():
     cursor.execute('DELETE FROM historico_conversoes')
     conn.commit()
     conn.close()
+
+
+# Limpar todos os históricos
+
+def limpar_todos_historicos():
+    """Apaga todos os registros das três tabelas de histórico em uma única transação."""
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute('DELETE FROM historico')
+    cursor.execute('DELETE FROM historico_expressoes')
+    cursor.execute('DELETE FROM historico_conversoes')
+    conn.commit()
+    conn.close()

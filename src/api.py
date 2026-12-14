@@ -9,7 +9,16 @@ from fastapi.staticfiles import StaticFiles
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from banco import inicializar_banco
-from banco import salvar_operacao, buscar_historico_aritmetico, buscar_historico_expressoes, buscar_historico_conversoes
+from banco import (
+    salvar_operacao, 
+    buscar_historico_aritmetico, 
+    buscar_historico_expressoes, 
+    buscar_historico_conversoes,
+    limpar_historico_aritmetico,
+    limpar_historico_expressoes,
+    limpar_historico_conversoes,
+    limpar_todos_historicos,
+)
 from funcoes import calcular_raiz, calcular_fatorial, primeiro_grau, bhaskara, converter_moeda_api
 from utils import formatar_numero
 
@@ -139,3 +148,23 @@ def rota_historico_conversoes():
         'total': len(linhas),
         'registros': linhas
     }
+
+@app.delete('/historico/{tipo}', tags=['Histórico'])
+def rota_limpar_historico(tipo: str):
+    if tipo == 'aritmetico':
+        limpar_historico_aritmetico()
+        return {'mensagem': 'Histórico aritmético limpo com sucesso.'}
+    elif tipo == 'expressoes':
+        limpar_historico_expressoes()
+        return {'mensagem': 'Histórico de equações limpo com sucesso.'}
+    elif tipo == 'conversoes':
+        limpar_historico_conversoes()
+        return {'mensagem': 'Histórico de conversões limpo com sucesso.'}
+    elif tipo == 'todos':
+        limpar_todos_historicos()
+        return{'mensagem': 'Todos os históricos foram limpos com sucesso.'}
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail='Tipo inválido. Use aritmetico, expressoes, conversoes ou todos.'
+        )

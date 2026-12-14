@@ -97,5 +97,16 @@ class TestBancoDados(unittest.TestCase):
         banco.limpar_historico_conversoes()
         self.assertEqual(len(banco.buscar_historico_conversoes()), 0)
 
+    def test_limpar_todos_historicos(self):
+        banco.salvar_operacao(10, '+', 5, 15)
+        banco.salvar_expressao('1º grau', 2, -4, None, 'x = 2')
+        banco.salvar_conversao('USD', 'BRL', 5.0, 10, 50.0)
+
+        banco.limpar_todos_historicos()
+
+        self.assertEqual(banco.buscar_historico_aritmetico(), [])
+        self.assertEqual(banco.buscar_historico_expressoes(), [])
+        self.assertEqual(banco.buscar_historico_conversoes(), [])
+
 if __name__ == '__main__':
     unittest.main()
