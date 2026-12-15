@@ -2,7 +2,7 @@
 
 import os
 import sys
-from fastapi import FastAPI, HTTPException, Header
+from fastapi import FastAPI, HTTPException, Header, BackgroundTasks
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -44,7 +44,8 @@ def status_api():
 def calcular_operacao(
     num1: float, 
     operacao: str, 
-    num2: float, 
+    num2: float,
+    background_tasks: BackgroundTasks,
     x_device_id: str = Header(default='global'),
 ):
     if operacao == '+':
@@ -64,7 +65,7 @@ def calcular_operacao(
     else:
         raise HTTPException(status_code=400, detail="Use: +, -, *, / ou %")
 
-    salvar_operacao(num1, operacao, num2, resultado, device_id=x_device_id)
+    background_tasks.add_task(salvar_operacao, num1, operacao, num2, resultado, device_id=x_device_id)
     return {
         'conta': f'{formatar_numero(num1)} {operacao} {formatar_numero(num2)}',
         'resultado': resultado,
@@ -72,28 +73,38 @@ def calcular_operacao(
     }
 
 @app.get('/avancado/raiz', tags=['Operações Avançadas'])
-def rota_raiz(numero: float, rotulo: str | None = None, x_device_id: str = Header(default='global')):
+def rota_raiz(
+    numero: float,
+    background_tasks: BackgroundTasks,
+    rotulo: str | None = None,
+    x_device_id: str = Header(default='global'),
+):
     try:
         resultado = calcular_raiz(numero)
     except ValueError as erro:
         raise HTTPException(status_code=400, detail=str(erro))
     
     exibicao = rotulo.strip() if (rotulo and rotulo.strip()) else f'√{formatar_numero(numero)}'
-    salvar_operacao(exibicao, '√', None, resultado, device_id=x_device_id)
+    background_tasks.add_task(salvar_operacao, exibicao, '√', None, resultado, device_id=x_device_id)
     return {
         'expressao': exibicao,
         'resultado': resultado,
     }
 
 @app.get('/avancado/fatorial', tags=['Operações Avançadas'])
-def rota_fatorial(numero: int, x_device_id: str = Header(default='global')):
+def rota_fatorial(
+    numero: int,
+    background_tasks: BackgroundTasks,
+    x_device_id: str = Header(default='global'),
+
+):
     try:
         resultado = calcular_fatorial(numero)
     except ValueError as erro:
         raise HTTPException(status_code=400, detail=str(erro))
 
     exibicao = f'{numero}!'
-    salvar_operacao(exibicao, '!', None, resultado, device_id=x_device_id)
+    background_tasks.add_task(salvar_operacao, exibicao, '!', None, resultado, device_id=x_device_id)
     return {
         'expressao': exibicao,
         'resultado': resultado,

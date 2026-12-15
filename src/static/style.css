@@ -227,3 +227,18 @@ th {
     accent-color: #ef4444;
     cursor: pointer;
 }
+
+.acoes-basica {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.acoes-basica .btn-primary {
+    flex: 1;
+}
+
+.acoes-basica #btn-limpar-campos {
+    padding: 0.85rem 1.4rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+}

@@ -26,18 +26,22 @@
             <h2>Operações Básicas e Avançadas</h2>
             <div class="form-group">
                 <input type="number" id="num1" placeholder="Primeiro Número" step="any">
-                <select id="operacao">
-                    <option value="+">+ (Soma)</option>
-                    <option value="-">- (Subtração)</option>
-                    <option value="*">x (Multiplicação)</option>
-                    <option value="/">÷ (Divisão)</option>
-                    <option value="%">% (Resto)</option>
-                    <option value="raiz">√ (Raiz Quadrada do 1º)</option>
-                    <option value="fatorial">! (Fatorial do 1º)</option>
-                </select>
+                <input type="text" id="operacao" list="lista-operacoes" placeholder="Operação (+, -, x, ÷, %, √, !)">
+                <datalist id="lista-operacoes">
+                    <option value="+ (Soma)">
+                    <option value="- (Subtração)">
+                    <option value="x (Multiplicação)">
+                    <option value="÷ (Divisão)">
+                    <option value="% (Resto)">
+                    <option value="√ (Raiz Quadrada do 1º)">
+                    <option value="fatorial (Fatorial do 1º)">
+                </datalist>
                 <input type="number" id="num2" placeholder="Segundo Número" step="any">
             </div>
-            <button id="btn-calcular" class="btn-primary">Calcular</button>
+            <div class="acoes-basica">
+                <button id="btn-calcular" class="btn-primary">Calcular</button>
+                <button id="btn-limpar-campos" class="btn-secondary" title="Limpar Campos (Tecla C)">C</button>
+            </div>
             <div id="resultado-basica" class="resultado-box"></div>
         </section>
 

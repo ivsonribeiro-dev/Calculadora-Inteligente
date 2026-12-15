@@ -48,27 +48,94 @@ function montarExpressaoEquacao(tipo, a, b, c) {
     return `${a}x² ${sinalB}x ${sinalC} = 0`;
 }
 
-const selectOperacao = document.getElementById('operacao');
-const inputNum2 = document.getElementById('num2');
+const MAPA_OPERACOES = {
+    '+': {codigo: '+', rotulo: '+ (Soma)' },
+    '-': {codigo: '-', rotulo: '- (Subtração)' },
+    '*': {codigo: '*', rotulo: 'x (Multiplicação)' },
+    'X': {codigo: '*', rotulo: 'x (Multiplicação)' },
+    'x': {codigo: '*', rotulo: 'x (Multiplicação)' },
+    '/': {codigo: '/', rotulo: '÷ (Divisão)' },
+    '÷': {codigo: '/', rotulo: '÷ (Divisão)' },
+    ':': {codigo: '/', rotulo: '÷ (Divisão)' },
+    '%': {codigo: '%', rotulo: '% (Resto)' },
+    'r': {codigo: 'raiz', rotulo: '√ (Raiz Quadrada do 1º)' },
+    'raiz': {codigo: 'raiz', rotulo: '√ (Raiz Quadrada do 1º)' },
+    '√': {codigo: 'raiz', rotulo: '√ (Raiz Quadrada do 1º)' },
+    'fatorial': {codigo: 'fatorial', rotulo: 'fatorial (Fatorial do 1º)' },
+    '!': {codigo: 'fatorial', rotulo: 'fatorial (Fatorial do 1º)' }
+}
 
-selectOperacao.addEventListener('change', () => {
-    const isUnaria = selectOperacao.value === 'raiz' || selectOperacao.value === 'fatorial';
-    inputNum2.style.display = isUnaria ? 'none' : 'block';
-    if (isUnaria) {
-        inputNum2.value = '';
+function normalizarOperacao(textoDigitado) {
+    const limpo = textoDigitado.trim().toLowerCase();
+    const chave = limpo.split(' ')[0];
+    return MAPA_OPERACOES[chave] || null;
+}
+
+const inputNum1 = document.getElementById('num1');
+const inputOperacao = document.getElementById('operacao');
+const inputNum2 = document.getElementById('num2');
+const btnCalcular = document.getElementById('btn-calcular');
+
+function atualizarOperacaoVisual() {
+    const opInfo = normalizarOperacao(inputOperacao.value);
+    if (opInfo) {
+        inputOperacao.value = opInfo.rotulo;
+        const isUnaria = opInfo.codigo === 'raiz' || opInfo.codigo === 'fatorial';
+        inputNum2.style.display = isUnaria ? 'none' : 'block';
+        if (isUnaria) inputNum2.value = '';
+    }
+    return opInfo;
+}
+
+inputOperacao.addEventListener('focus', () => inputOperacao.select());
+inputOperacao.addEventListener('change', atualizarOperacaoVisual);
+inputOperacao.addEventListener('blur', atualizarOperacaoVisual);
+
+inputNum1.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        inputOperacao.focus();
     }
 });
 
-document.getElementById('btn-calcular').addEventListener('click', async () => {
-    const num1 = document.getElementById('num1').value;
-    const operacao = document.getElementById('operacao').value;
-    const num2 = document.getElementById('num2').value;
+inputOperacao.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        const opInfo = atualizarOperacaoVisual();
+        if (!opInfo) {
+            exibirResultado('resultado-basica', 'Operação inválida. Use +, -, *, /, %, raiz ou !', true);
+            return;
+        }
+        if (opInfo.codigo === 'raiz' || opInfo.codigo === 'fatorial') {
+            btnCalcular.click();
+        } else {
+            inputNum2.focus();
+        }
+    }
+});
+
+inputNum2.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        btnCalcular.click();
+    }
+});
+
+btnCalcular.addEventListener('click', async () => {
+    const num1 = inputNum1.value;
+    const opInfo = atualizarOperacaoVisual();
+    const num2 = inputNum2.value;
 
     if (num1 === '') {
         exibirResultado('resultado-basica', 'Informe o primeiro número.', true);
         return;
     }
+    if (!opInfo) {
+        exibirResultado('resultado-basica', 'Operação inválida. Escolha na lista ou digite +, -, *, /, %, raiz ou !', true);
+        return
+    }
 
+    const operacao = opInfo.codigo;
     let url = '';
     if (operacao === 'raiz') {
         url = `/avancado/raiz?numero=${encodeURIComponent(num1)}`;
@@ -96,10 +163,40 @@ document.getElementById('btn-calcular').addEventListener('click', async () => {
         if (operacao === 'raiz' || operacao === 'fatorial') {
             exibirResultado('resultado-basica', `${dados.expressao} = ${dados.resultado}`);
         } else {
-            exibirResultado('resultado-basica', `${dados.conta} = ${dados.resultado_formatado}`);
+            const contaFormatada = dados.conta.replace(/\*/g, 'x').replace(/\//g, '÷');
+            exibirResultado('resultado-basica', `${contaFormatada} = ${dados.resultado_formatado}`);
         }
+
+        inputNum1.value = dados.resultado;
+        inputOperacao.value = '';
+        inputNum2.value = '';
+        inputNum2.style.display = 'block';
+        inputOperacao.focus();
     } catch (erro) {
         exibirResultado('resultado-basica', 'Falha de conexão com a API.', true);
+    }
+});
+
+function limparCalculadoraBasica() {
+    inputNum1.value = '';
+    inputOperacao.value = '';
+    inputNum2.value = '';
+    inputNum2.style.display = 'block';
+
+    const boxResultado = document.getElementById('resultado-basica');
+    boxResultado.textContent = '';
+    boxResultado.className = 'resultado-box';
+
+    inputNum1.focus();
+}
+
+document.getElementById('btn-limpar-campos').addEventListener('click', limparCalculadoraBasica);
+
+document.addEventListener('keydown', (e) => {
+    const abaBasicaAtiva = document.getElementById('basica').classList.contains('active');
+    if (abaBasicaAtiva && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        limparCalculadoraBasica();
     }
 });
 
@@ -215,7 +312,7 @@ async function carregarHistorico() {
 
         corpo.innerHTML = dados.registros.map((reg) => {
             if (tipo === 'aritmetico') {
-                return `<tr><td>${reg[0]}</td><td>${reg[1]}</td><td>${reg[2] ?? '-'}</td><td>${reg[3]}</td><td>${reg[4]}</td></tr>`;
+                return `<tr><td>${reg[0]}</td><td>${reg[1].replace('*', 'x').replace('/', '÷')}</td><td>${reg[2] ?? '-'}</td><td>${reg[3]}</td><td>${reg[4]}</td></tr>`;
             }
             if (tipo === 'expressoes') {
                 const expressao = montarExpressaoEquacao(reg[0], reg[1], reg[2], reg[3]);
