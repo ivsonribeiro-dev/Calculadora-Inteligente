@@ -1,9 +1,11 @@
 import cmath
 import httpx
+import json
 import math
 import os
 import sqlite3
 import subprocess
+import urllib.request
 from datetime import datetime
 from fractions import Fraction
 from time import sleep
@@ -165,7 +167,7 @@ def bhaskara(coef_a, coef_b, coef_c):
         txt_x2 = formatar_resultado(x2)
 
         if delta < 0:
-            txt_res_banco = f"Sem reais. x¹={txt_x1} x²={txt_x2}"
+            txt_res_banco = (f"Sem reais. x¹={txt_x1} x²={txt_x2}").replace('j', 'i')
         elif delta == 0:
             txt_res_banco = f"x = {txt_x1}"
         else:
@@ -186,7 +188,7 @@ def bhaskara(coef_a, coef_b, coef_c):
 
     if delta < 0:
         print()
-        return (f'A equação não possui raizes reais: \n x¹ = {formatar_resultado(x1)}\n x² = {formatar_resultado(x2)}')
+        return (f"A equação não possui raizes reais: \n x¹ = {formatar_resultado(x1).replace('j', 'i')}\n x² = {formatar_resultado(x2).replace('j', 'i')}")
     elif delta == 0:
         print()
         return (f'A equação possui apenas uma única raiz real: x = {formatar_resultado(x1)}')
@@ -236,26 +238,47 @@ def primeiro_grau(coef_a, coef_b):
 
 
 def converter_moeda_api(valor, moeda, direcao):
-    """Consulta a cotação na AwesomeAPI e converte nos dois sentidos ('1' = BRL->Moeda, '2' = Moeda->BRL)."""
-    url = f'https://economia.awesomeapi.com.br/json/last/{moeda}-BRL'
-    headers = {'User-Agent': 'CalculadoraInteligente/3.0'}
+    """Consulta a cotação em tempo real (AwesomeAPI com fallback) e retorna (cotação, convertido)."""
+    cotacao = None
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) appleWebKit/537.36',
+        'Accept': 'application/json',
+    }
     try:
-        resposta = httpx.get(url, headers=headers, timeout=10.0)
-        if resposta.status_code != 200:
-            return None, None
-        dados = resposta.json()
-        chave = f'{moeda}BRL'
-        cotacao = float(dados[chave]['bid'])
-
-        if direcao == '1': # Real -> Outra Moeda
-            convertido = valor / cotacao
-        else: # Outra Moeda -> Real
-            convertido = valor * cotacao
-
-        return cotacao, convertido
+        url_awesome = f'https://economia.awesomeapi.com.br/json/last/{moeda}-BRL'
+        resp = httpx.get(url_awesome, headers=headers, timeout=8.0)
+        if resp.status_code == 200:
+            dados = resp.json()
+            chave = f'{moeda}BRL'
+            if chave in dados:
+                cotacao = float(dados[chave]['bid'])
     except Exception:
-        return None, None
+        pass
 
+    if cotacao is None:
+        try:
+            if moeda in ('USD', 'EUR'):
+                url_fb = f'https://open.er-api.com/v6/latest/{moeda}'
+                resp_fb = httpx.get(url_fb, timeout=8.0, follow_redirects=True)
+                if resp_fb.status_code == 200:
+                    cotacao = float(resp_fb.json()['rates']['BRL'])
+            elif moeda == 'BTC':
+                url_btc = f'https://api.coinbase.com/v2/prices/BTC-BRL/spot'
+                resp_btc = httpx.get(url_btc, timeout=8.0)
+                if resp_btc.status_code == 200:
+                    cotacao = float(resp_btc.json()['data']['amount'])
+        except Exception:
+            pass
+
+    if cotacao is None:
+        return None, None
+                
+    if direcao == '1': # Real -> Outra Moeda
+        convertido = valor / cotacao
+    else: # Outra Moeda -> Real
+        convertido = valor * cotacao
+
+    return cotacao, convertido
 
 # Banco de Dados: Inicialização do banco de dados SQLite para armazenar o histórico de operações e expressões.
 
@@ -323,6 +346,16 @@ cursor.execute ('''
 ''')
 conn.commit()
 conn.close()
+
+
+def limpar_todos_historicos():
+    conn = sqlite3.connect(caminho_do_banco)
+    cursor = conn.cursor()
+    cursor.execute('DELETE FROM historico')
+    cursor.execute('DELETE FROM historico_expressoes')
+    cursor.execute('DELETE FROM historico_conversoes')
+    conn.commit()
+    conn.close
 
 # Programa Principal
 total = 0
@@ -816,26 +849,45 @@ while True:
         
         elif acao == '5':
             limpar_tela()
-            titulo('LIMPAR HISTÓRICO DE CALCULOS')
-
+            titulo('LIMPAR HISTÓRICO')
+            print('\033[1;33m1\033[m - \033[1;36mLimpar apenas Histórico de Cálculos\033[m')
+            print('\033[1;33m2\033[m - \033[1;36mLimpar TODOS os históricos do sistema\033[m')
+            print('\033[1;33m3\033[m - \033[1;36mVoltar ao Menu\033[m')
+            linha()
+            opc_limpar = input('Escolha uma opção: ').strip()
+        
+            if opc_limpar == '3':
+                continue
+        
+            if opc_limpar not in ('1', '2'):
+                print('\033[1;31mERRO: Opção Inválida.\033[m')
+                sleep(1.5)
+                continue
+        
+            alvo = 'o histórico de cálculos' if opc_limpar == '1' else 'TODOS os históricos do sistema'
             while True:
-                certeza = input('Apagar todo o histórico definitivamente? (s/n): ').strip().lower()
+                print()
+                certeza = input(f'Apagar {alvo} definitivamente? (s/n): ').strip().lower()
                 if certeza in ('s', 'n'):
                     break
                 linha()
                 print('\033[1;31mERRO: Digite apenas S ou N.\033[m')
                 linha()
-
+        
             linha()
             if certeza == 's':
-                conn = sqlite3.connect(caminho_do_banco)
-                cursor = conn.cursor()
-                cursor.execute('DELETE FROM historico')
-                total = 0.0
-                cursor.execute('UPDATE resultado_acumulado SET acumulador = ? WHERE id = 1', (total,))
-                conn.commit()
-                conn.close()
-                print('\033[1;32mHistórico limpo!\033[m')
+                if opc_limpar == '1':
+                    conn = sqlite3.connect(caminho_do_banco)
+                    cursor = conn.cursor()
+                    cursor.execute('DELETE FROM historico')
+                    conn.commit()
+                    conn.close()
+                    total = 0.0
+                    print('\033[1;32mHistórico de cálculos limpo!\033[m')
+                else:
+                    limpar_todos_historicos()
+                    total = 0.0
+                    print('\033[1;32mTodos os históricos foram limpos!\033[m')
                 linha()
             else:
                 print('\033[1;33mOperação Cancelada.\033[m')
