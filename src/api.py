@@ -10,7 +10,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from banco import inicializar_banco
 from banco import (
-    salvar_operacao, 
+    salvar_operacao,
+    salvar_expressao,
     buscar_historico_aritmetico, 
     buscar_historico_expressoes, 
     buscar_historico_conversoes,
@@ -114,15 +115,17 @@ def rota_fatorial(
 def rota_primeiro_grau(
     a: float, 
     b: float,
+    background_tasks: BackgroundTasks,
     x_device_id: str = Header(default='global'),
 ):
     if a == 0:
         raise HTTPException(status_code=400, detail="O coeficiente 'a' não pode ser igual a zero")
     
-    resolucao = primeiro_grau(a, b, device_id=x_device_id)
+    resolucao = primeiro_grau(a, b, device_id=x_device_id, salvar_banco=False).strip()
+    background_tasks.add_task(salvar_expressao, '1º grau', a, b, None, resolucao, device_id=x_device_id)
     return {
         'tipo': '1º Grau',
-        'resolucao': resolucao.strip()
+        'resolucao': resolucao
     }
 
 @app.get('/equacoes/bhaskara', tags=['Equações'])
@@ -130,15 +133,17 @@ def rota_bhaskara(
     a: float, 
     b: float, 
     c: float,
+    background_tasks: BackgroundTasks,
     x_device_id: str = Header(default='global'),
 ):
     if a == 0:
         raise HTTPException(status_code=400, detail="O coeficiente 'a' não pode ser igual a zero")
 
-    resolucao = bhaskara(a, b, c, device_id=x_device_id)
+    resolucao = bhaskara(a, b, c, device_id=x_device_id, salvar_banco=False).strip()
+    background_tasks.add_task(salvar_expressao, '2º grau', a, b, c, resolucao, device_id=x_device_id)
     return {
         'tipo': '2º Grau',
-        'resolucao': resolucao.strip()
+        'resolucao': resolucao
     }
 
 @app.get('/moedas/converter', tags=['Câmbio (AwesomeAPI)'])

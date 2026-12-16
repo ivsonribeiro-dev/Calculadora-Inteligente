@@ -46,19 +46,20 @@
         </section>
 
         <section id="equacoes" class="tab-content">
-            <h2>Resolver Equações</h2>
+            <h2>Resolução de Equações</h2>
             <div class="form-group">
                 <select id="tipo-equacao">
                     <option value="primeiro-grau">1º Grau (ax + b = 0)</option>
-                    <option value="bhaskara">2º Grau (ax² + bx + c = 0)</option>
+                    <option value="segundo-grau">2º Grau (ax² + bx + c = 0)</option>
                 </select>
-            </div>
-            <div class="form-group">
                 <input type="number" id="coef-a" placeholder="Coeficiente a" step="any">
                 <input type="number" id="coef-b" placeholder="Coeficiente b" step="any">
-                <input type="number" id="coef-c" placeholder="Coeficiente c (2º grau)" step="any">
+                <input type="number" id="coef-c" placeholder="Coeficiente c" step="any">
             </div>
-            <button id="btn-equacao" class="btn-primary">Resolver Equação</button>
+            <div class="acoes-basica">
+                <button id="btn-equacao" class="btn-primary">Resolver Equação</button>
+                <button id="btn-limpar-equacoes" class="btn-secondary" title="Limpar campos (Tecla C)">C</button>
+            </div>
             <div id="resultado-equacoes" class="resultado-box"></div>
         </section>
 
@@ -66,17 +67,22 @@
             <h2>Conversor de Moedas (Ao Vivo)</h2>
             <div class="form-group">
                 <input type="number" id="valor-moeda" placeholder="Valor a converter" step="any">
-                <select id="moeda-selecionada">
-                    <option value="USD">USD (Dólar Americano)</option>
-                    <option value="EUR">EUR (Euro)</option>
-                    <option value="BTC">BTC (Bitcoin)</option>
-                </select>>
-                <select id="direcao-moeda">
-                    <option value="1">Real (BRL) → Moeda</option>
-                    <option value="2">Moeda → Real (BRL)</option>
+                <input type="text" id="moeda" list="lista-moedas" placeholder="Moeda (USD, EUR, BTC)">
+                <datalist id="lista-moedas">
+                    <option value="USD (Dólar Americano)">
+                    <option value="EUR (Euro)">
+                    <option value="BTC (Bitcoin)">
+                </datalist>
+                <select id="direcao">
+                    <option value="" disabled selected hidden>Direção da conversão...</option>
+                    <option value="1">Real (BRL) → Moeda Estrangeira</option>
+                    <option value="2">Moeda Estrangeira → Real (BRL)</option>
                 </select>
             </div>
-            <button id="btn-converter" class="btn-primary">Converter Agora</button>
+            <div class="acoes-basica">
+                <button id="btn-converter" class="btn-primary">Converter</button>
+                <button id="btn-limpar-moedas" class="btn-secondary" title="Limpar campos (Tecla C)">C</button>
+            </div>
             <div id="resultado-moedas" class="resultado-box"></div>
         </section>
 

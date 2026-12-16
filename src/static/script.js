@@ -201,7 +201,10 @@ document.addEventListener('keydown', (e) => {
 });
 
 const selectTipoEquacao = document.getElementById('tipo-equacao');
+const inputCoefA = document.getElementById('coef-a');
+const inputCoefB = document.getElementById('coef-b');
 const inputCoefC = document.getElementById('coef-c');
+const btnEquacao = document.getElementById('btn-equacao');
 
 function atualizarVisibilidadeCoefC() {
     const isPrimeiroGrau = selectTipoEquacao.value == 'primeiro-grau';
@@ -220,7 +223,7 @@ document.getElementById('btn-equacao').addEventListener('click', async () => {
     const b = document.getElementById('coef-b').value;
     const c = document.getElementById('coef-c').value;
 
-    if (a === '' || b === '' || tipo === 'bhaskara' && c === '') {
+    if (a === '' || b === '' || (tipo === 'segundo-grau' && c === '')) {
         exibirResultado('resultado-equacoes', 'Preencha todos os coeficientes necessários.', true);
         return;
     }
@@ -245,40 +248,186 @@ document.getElementById('btn-equacao').addEventListener('click', async () => {
     }
 });
 
-document.getElementById('btn-converter').addEventListener('click', async () => {
-    const valor = document.getElementById('valor-moeda').value;
-    const moeda = document.getElementById('moeda-selecionada').value;
-    const direcao = document.getElementById('direcao-moeda').value;
+inputCoefA.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        inputCoefB.focus();
+    }
+});
+
+inputCoefB.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        if (selectTipoEquacao.value === 'segundo-grau') {
+            inputCoefC.focus();
+        } else {
+            btnEquacao.click();
+        }
+    }
+});
+
+inputCoefC.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        btnEquacao.click();
+    }
+});
+
+function limparEquacoes() {
+    inputCoefA.value = '';
+    inputCoefB.value = '';
+    inputCoefC.value = '';
+
+    const boxResultado = document.getElementById('resultado-equacoes');
+    boxResultado.textContent = '';
+    boxResultado.className = 'resultado-box';
+
+    inputCoefA.focus();
+}
+
+document.getElementById('btn-limpar-equacoes').addEventListener('click', limparEquacoes);
+
+document.addEventListener('keydown', (e) => {
+    const abaEquacoesAtiva = document.getElementById('equacoes').classList.contains('active');
+    if (abaEquacoesAtiva && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        limparEquacoes();
+    }
+});
+
+
+const MAPA_MOEDAS = {
+    'usd': {codigo: 'USD', rotulo: 'USD (Dólar Americano)' },
+    'dolar': {codigo: 'USD', rotulo: 'USD (Dólar Americano)' },
+    'dólar': {codigo: 'USD', rotulo: 'USD (Dólar Americano)' },
+    'eur': {codigo: 'EUR', rotulo: 'EUR (Euro)' },
+    'euro': {codigo: 'EUR', rotulo: 'EUR (Euro)' },
+    'btc': {codigo: 'BTC', rotulo: 'BTC (Bitcoin)' },
+    'bitcoin': {codigo: 'BTC', rotulo: 'BTC (Bitcoin)' }
+};
+
+function normalizarMoeda(textoDigitado) {
+    const limpo = textoDigitado.trim().toLowerCase();
+    const chave = limpo.split(' ')[0];
+    return MAPA_MOEDAS[chave] || null;
+}
+
+const inputValorMoeda = document.getElementById('valor-moeda');
+const inputMoeda = document.getElementById('moeda');
+const selectDirecao = document.getElementById('direcao');
+const btnConverter = document.getElementById('btn-converter');
+
+function atualizarMoedaVisual() {
+    const moedaInfo = normalizarMoeda(inputMoeda.value);
+    if (moedaInfo) {
+        inputMoeda.value = moedaInfo.rotulo;
+    }
+    return moedaInfo;
+}
+
+inputMoeda.addEventListener('focus', () => inputMoeda.select());
+inputMoeda.addEventListener('change', atualizarMoedaVisual);
+inputMoeda.addEventListener('blur', atualizarMoedaVisual);
+
+inputValorMoeda.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        inputMoeda.focus();
+    }
+});
+
+inputMoeda.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        const moedaInfo = atualizarMoedaVisual();
+        if (!moedaInfo) {
+            exibirResultado('resultado-moedas', 'Moeda inválida. Escolha na lista ou digite USD, EUR ou BTC.', true);
+            return;
+        }
+        selectDirecao.focus();
+        try {
+            selectDirecao.showPicker();
+        } catch (_) {}
+    }
+});
+
+selectDirecao.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!selectDirecao.value) {
+            exibirResultado('resultado-moedas', 'Use a seta para baixo (↓) e escolha a direção da conversão.', true);
+            return;
+        }
+        btnConverter.click();
+    }
+});
+
+btnConverter.addEventListener('click', async () => {
+    const valor = inputValorMoeda.value;
+    const moedaInfo = atualizarMoedaVisual();
+    const direcao = selectDirecao.value;
 
     if (valor === '' || Number(valor) <= 0) {
         exibirResultado('resultado-moedas', 'Informe um valor maior que zero.', true);
         return;
     }
+    if (!moedaInfo) {
+        exibirResultado('resultado-moedas', 'Selecione ou digite uma moeda válida (USD, EUR ou BTC).', true);
+        return;
+    }
+    if (!direcao) {
+        exibirResultado('resultado-moedas', 'Selecione a direção da conversão.', true);
+        return;
+    }
 
-    exibirResultado('resultado-moedas', 'Consultando cotação ao vivo...');
+    const url = `/moedas/converter?valor=${encodeURIComponent(valor)}&moeda=${encodeURIComponent(moedaInfo.codigo)}&direcao=${encodeURIComponent(direcao)}`;
 
     try {
-        const url = `/moedas/converter?valor=${encodeURIComponent(valor)}&moeda=${encodeURIComponent(moeda)}&direcao=${encodeURIComponent(direcao)}`;
+        exibirResultado('resultado-moedas', 'Consultando cotação ao vivo...');
         const resposta = await fetch(url, {
             headers: {'X-Device-ID': DEVICE_ID}
         });
         const dados = await resposta.json();
 
         if (!resposta.ok) {
-            exibirResultado('resultado-moedas', dados.detail || 'Erro ao converter moeda.', true);
+            exibirResultado('resultado-moedas', dados.detail || 'Erro na conversão.', true);
             return;
         }
 
-        const cotacaoFmt = Number(dados.cotacao).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        const casas = dados.destino === 'BRL' ? 2 : 4;
-        const convertidoFmt = Number(dados.valor_convertido).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+        const cotacaoFmt = Number(dados.cotacao).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const entradaFmt = Number(dados.valor_entrada).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+        const convertidoFmt = Number(dados.valor_convertido).toLocaleString('pt-BR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: dados.destino === 'BRL' ? 2 : 4 
+        });
 
-        exibirResultado(
-            'resultado-moedas',
-            `Cotação: (${moeda}): ${cotacaoFmt}\nResultado: ${dados.valor_entrada} ${dados.origem} = ${convertidoFmt} ${dados.destino}`
-        );
+        exibirResultado('resultado-moedas', `Cotação (${moedaInfo.codigo}): R$ ${cotacaoFmt} | Resultado: ${entradaFmt} ${dados.origem} = ${convertidoFmt} ${dados.destino}`);
     } catch (erro) {
-        exibirResultado('resultado-moedas', 'Falha ao consultar serviço de câmbio.', true);
+        exibirResultado('resultado-moedas', 'Falha de conexão com a API.', true)
+    }
+});
+
+function limparMoedas() {
+    inputValorMoeda.value = '';
+    inputMoeda.value = '';
+    selectDirecao.value = '';
+
+    const boxResultado = document.getElementById('resultado-moedas');
+    boxResultado.textContent = '';
+    boxResultado.className = 'resultado-box';
+
+    inputValorMoeda.focus();
+}
+
+document.getElementById('btn-limpar-moedas').addEventListener('click', limparMoedas);
+
+document.addEventListener('keydown', (e) => {
+    const abaMoedasAtiva = document.getElementById('moedas').classList.contains('active');
+    const digitandoMoeda = document.activeElement === inputMoeda;
+
+    if (abaMoedasAtiva && !digitandoMoeda && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        limparMoedas();
     }
 });
 
