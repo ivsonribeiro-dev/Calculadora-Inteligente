@@ -194,7 +194,8 @@ document.getElementById('btn-limpar-campos').addEventListener('click', limparCal
 
 document.addEventListener('keydown', (e) => {
     const abaBasicaAtiva = document.getElementById('basica').classList.contains('active');
-    if (abaBasicaAtiva && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const modalFechado = document.getElementById('modal-feedback').classList.contains('hidden');
+    if (modalFechado && abaBasicaAtiva && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         limparCalculadoraBasica();
     }
@@ -289,7 +290,8 @@ document.getElementById('btn-limpar-equacoes').addEventListener('click', limparE
 
 document.addEventListener('keydown', (e) => {
     const abaEquacoesAtiva = document.getElementById('equacoes').classList.contains('active');
-    if (abaEquacoesAtiva && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const modalFechado = document.getElementById('modal-feedback').classList.contains('hidden');
+    if (modalFechado && abaEquacoesAtiva && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         limparEquacoes();
     }
@@ -423,9 +425,10 @@ document.getElementById('btn-limpar-moedas').addEventListener('click', limparMoe
 
 document.addEventListener('keydown', (e) => {
     const abaMoedasAtiva = document.getElementById('moedas').classList.contains('active');
+    const modalFechado = document.getElementById('modal-feedback').classList.contains('hidden');
     const digitandoMoeda = document.activeElement === inputMoeda;
 
-    if (abaMoedasAtiva && !digitandoMoeda && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (modalFechado && abaMoedasAtiva && !digitandoMoeda && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         limparMoedas();
     }
@@ -512,5 +515,95 @@ document.getElementById('btn-limpar-historico').addEventListener('click', async 
         await carregarHistorico();
     } catch (erro) {
         alert('Falha de conexão com a API ao limpar histórico.');
+    }
+});
+
+const modalFeedback = document.getElementById('modal-feedback');
+const selectTipoFeedback = document.getElementById('tipo-feedback');
+const blocoEstrelas = document.getElementById('bloco-estrelas');
+const botoesEstrelas = document.querySelectorAll('.estrela-btn');
+const txtMensagemFeedback = document.getElementById('mensagem-feedback');
+let notaSelecionada = 0;
+
+function atualizarEstrelasVisuais(nota) {
+    notaSelecionada = nota;
+    botoesEstrelas.forEach((btn) => {
+        const val = Number(btn.dataset.valor);
+        btn.classList.toggle('ativa', val <= nota);
+    });
+}
+
+botoesEstrelas.forEach((btn) => {
+    btn.addEventListener('click', () => atualizarEstrelasVisuais(Number(btn.dataset.valor)));
+});
+
+selectTipoFeedback.addEventListener('change', () => {
+    const mostrarEstrelas = selectTipoFeedback.value === 'avaliacao';
+    blocoEstrelas.style.display = mostrarEstrelas ? 'flex' : 'none';
+    if (!mostrarEstrelas) {
+        atualizarEstrelasVisuais(0);
+    }
+});
+
+document.getElementById('btn-abrir-feedback').addEventListener('click', () => {
+    modalFeedback.classList.remove('hidden');
+});
+
+document.getElementById('btn-fechar-feedback').addEventListener('click', () => {
+    modalFeedback.classList.add('hidden');
+});
+
+modalFeedback.addEventListener('click', (e) => {
+    if (e.target === modalFeedback) {
+        modalFeedback.classList.add('hidden');
+    }
+});
+
+document.getElementById('btn-enviar-feedback').addEventListener('click', async () => {
+    const tipo = selectTipoFeedback.value;
+    const mensagem = txtMensagemFeedback.value.trim();
+
+    if (tipo === 'avaliacao' && notaSelecionada === 0) {
+        exibirResultado('resultado-feedback', 'Selecione de 1 a 3 estrelas para avaliar.', true);
+        return;
+    }
+
+    if ((tipo === 'dica' || tipo === 'bug') && !mensagem) {
+        exibirResultado('resultado-feedback', 'Escreva sua dica ou descreva o bug antes de enviar.', true);
+        return;
+    }
+
+    try {
+        const resposta = await fetch('/feedback', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Device-ID': DEVICE_ID
+            },
+            body: JSON.stringify({
+                tipo: tipo,
+                estrelas: notaSelecionada > 0 ? notaSelecionada : null,
+                mensagem: mensagem
+            })
+        });
+
+        const dados = await resposta.json();
+        if (!resposta.ok) {
+            exibirResultado('resultado-feedback', dados.detail || 'Erro ao enviar.', true);
+            return;
+        }
+
+        exibirResultado('resultado-feedback', dados.mensagem);
+        txtMensagemFeedback.value = '';
+        atualizarEstrelasVisuais(0);
+
+        setTimeout(() => {
+            modalFeedback.classList.add('hidden');
+            const boxRes = document.getElementById('resultado-feedback');
+            boxRes.textContent = '';
+            boxRes.className = 'resultado-box';
+        }, 1500);
+    } catch (erro) {
+        exibirResultado('resultado-feedback', 'Falha de conexão com o servidor.', true);
     }
 });

@@ -94,6 +94,17 @@ def inicializar_banco():
         )
     ''')
 
+    cursor.execute(f'''
+        CREATE TABLE IF NOT EXISTS feedbacks (
+            id {ID_AUTO},
+            device_id TEXT DEFAULT 'global',
+            tipo TEXT NOT NULL,
+            estrelas INTEGER,
+            mensagem TEXT,
+            data_hora TEXT
+        )
+    ''')
+
     conn.commit()
     conn.close()
     return total_inicial
@@ -238,5 +249,23 @@ def limpar_todos_historicos(device_id: str = 'global'):
     cursor.execute(_sql('DELETE FROM historico WHERE device_id = ?'), (device_id,))
     cursor.execute(_sql('DELETE FROM historico_expressoes WHERE device_id = ?'), (device_id,))
     cursor.execute(_sql('DELETE FROM historico_conversoes WHERE device_id = ?'), (device_id,))
+    conn.commit()
+    conn.close()
+
+
+# Feedbacks e reportes
+
+def salvar_feedback(tipo: str, estrelas: int | None, mensagem: str, device_id: str = 'global'):
+    """Grava avaliações, dicas ou reportes de bug no banco."""
+    agora = agora_brasil()
+    conn = conectar()
+    cursor = conn.cursor()
+    cursor.execute(
+        _sql('''
+            INSERT INTO feedbacks (device_id, tipo, estrelas, mensagem, data_hora)
+            VALUES (?, ?, ?, ?, ?)
+        '''),
+        (device_id, tipo, estrelas, mensagem, agora),
+    )
     conn.commit()
     conn.close()

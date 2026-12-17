@@ -2,9 +2,11 @@
 
 import os
 import sys
-from fastapi import FastAPI, HTTPException, Header, BackgroundTasks
-from fastapi.responses import FileResponse
+import httpx
+from fastapi import FastAPI, HTTPException, Header, BackgroundTasks, Request
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -12,6 +14,7 @@ from banco import inicializar_banco
 from banco import (
     salvar_operacao,
     salvar_expressao,
+    salvar_feedback,
     buscar_historico_aritmetico, 
     buscar_historico_expressoes, 
     buscar_historico_conversoes,
@@ -29,6 +32,34 @@ app = FastAPI(
     title='Calculadora Inteligente API',
     version='3.1.0',
 )
+
+def enviar_telegram(texto: str):
+    """Envia notificação em tempo real para o Telegram (se configurado)."""
+    token = os.getenv('TELEGRAM_BOT_TOKEN')
+    chat_id = os.getenv('TELEGRAM_CHAT_ID')
+    if not token or not chat_id:
+        return
+    try:
+        url = f'https://api.telegram.org/bot{token}/sendMessage'
+        httpx.post(url, json={'chat_id': chat_id, 'text': texto}, timeout=8.0)
+    except Exception:
+        pass
+
+@app.middleware('http')
+async def capturar_erros_criticos(request: Request, call_next):
+    try:
+        return await call_next(request)
+    except Exception as exc:
+        alerta = (
+            f"🚨 ALERTA CRÍTICO - Calculadora Inteligente\n"
+            f"Rota: {request.method} {request.url.path}\n"
+            f"Erro: {type(exc).__name__}: {exc}"
+        )
+        enviar_telegram(alerta)
+        return JSONResponse(
+            status_code=500,
+            content={'detail': 'Erro interno no servidor. O administrador já foi notificado.'},
+        )
 
 PASTA_STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
 app.mount('/static', StaticFiles(directory=PASTA_STATIC), name='static')
@@ -203,3 +234,49 @@ def rota_limpar_historico(tipo: str, x_device_id: str = Header(default='global')
             status_code=400,
             detail='Tipo inválido. Use aritmetico, expressoes, conversoes ou todos.'
         )
+
+class FeedbackPayload(BaseModel):
+    tipo: str
+    estrelas: int | None = None
+    mensagem: str = ''
+
+@app.post('/feedback', tags=['Feedback'])
+def rota_enviar_feedback(
+    payload: FeedbackPayload,
+    background_tasks: BackgroundTasks,
+    x_device_id: str = Header(default='global'),
+):
+    if payload.tipo not in ('avaliacao', 'dica', 'bug'):
+        raise HTTPException(status_code=400, detail='Tipo de feedback inválido.')
+
+    if payload.estrelas is not None and payload.estrelas not in (1, 2, 3):
+        raise HTTPException(status_code=400, detail='A avaliação deve ser entre 1 e 3 estrelas.')
+
+    if payload.tipo in ('dica', 'bug') and not payload.mensagem.strip():
+        raise HTTPException(status_code=400, detail='Escreva uma mensagem antes de enviar.')
+
+    background_tasks.add_task(
+        salvar_feedback,
+        payload.tipo,
+        payload.estrelas,
+        payload.mensagem.strip(),
+        device_id=x_device_id,
+    )
+
+    titulos = {
+        'avaliacao': '⭐ NOVA AVALIAÇÃO',
+        'dica': '💡 NOVA DICA DE MELHORIA',
+        'bug': '🐞 REPORTE DE BUG / INSATISFAÇÃO',
+    }
+    estrelas_txt = '★' * payload.estrelas if (payload.estrelas and payload.estrelas > 0) else 'Nenhuma (Dica/Bug)'
+    msg_txt = payload.mensagem.strip() if payload.mensagem.strip() else '(Sem comentário)'
+
+    notificacao = (
+        f"{titulos[payload.tipo]} - Calculadora Inteligente\n"
+        f"Estrelas: {estrelas_txt}\n"
+        f"Mensagem: {msg_txt}\n"
+        f"Dispositivo: {x_device_id[:8]}..."
+    )
+    background_tasks.add_task(enviar_telegram, notificacao)
+
+    return {'mensagem': 'Recebido com sucesso! Obrigado pela contribuição.'}
