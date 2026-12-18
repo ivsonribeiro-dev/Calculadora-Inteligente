@@ -10,6 +10,11 @@
 <body>
     <main class="container">
         <header>
+            <div class="header-top-bar">
+                <button id="btn-abrir-sobre" class="btn-sobre-topo" title="Informações sobre o sistema">
+                    ⓘ Sobre • v3.1
+                </button>
+            </div>
             <img src="/static/logo.png" alt="Logo Calculadora Inteligente" class="logo-principal">
             <h1>Calculadora Inteligente</h1>
             <p>Aritmética, Equações e Câmbio em Tempo Real</p>
@@ -142,6 +147,27 @@
 
                 <button id="btn-enviar-feedback" class="btn-primary">Enviar</button>
                 <div id="resultado-feedback" class="resultado-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-sobre" class="modal-overlay hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Sobre a Calculadora Inteligente</h3>
+                <button id="btn-fechar-sobre" class="btn-fechar-modal" title="Fechar">&times;</button>
+            </div>
+
+            <div class="sobre-conteudo">
+                <p><strong>Versão Atual:</strong> <span class="badge-versao">v3.1.0</span></p>
+                <p>Plataforma Fullstack desenvolvida em <strong>Python (FastAPI)</strong> com persistência híbrida na nuvem e interface web responsiva.</p>
+                <ul>
+                    <li><strong>Operações:</strong> Básicas, raiz quadrada, fatorial e atalhos rápidos via teclado (<code>Enter</code> e <code>C</code>).</li>
+                    <li><strong>Equações:</strong> Resolução completa de 1º e 2º grau (Bhaskara com raízes complexas).</li>
+                    <li><strong>Câmbio ao Vivo:</strong> Cotação em tempo real (USD, EUR e BTC) com contingência automática.</li>
+                    <li><strong>Privacidade:</strong> Histórico isolado por dispositivo sem necessidade de login.</li>
+                </ul>
+                <p class="sobre-autor">Desenvolvido por <strong>Ivson Ribeiro</strong></p>
             </div>
         </div>
     </div>

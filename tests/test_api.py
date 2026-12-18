@@ -79,3 +79,24 @@ class TestApiEndpoints(unittest.TestCase):
     def test_limpar_historico_tipo_invalido(self):
         resp = self.client.delete('/historico/qualquer_coisa')
         self.assertEqual(resp.status_code, 400)
+
+
+    @patch('api.enviar_telegram')
+    @patch('api.salvar_feedback')
+    def test_enviar_feedback_valido(self, mock_salvar, mock_telegram):
+        resp = self.client.post(
+            '/feedback',
+            json={'tipo': 'avaliacao', 'estrelas': 3, 'mensagem': 'Excelente!'},
+        )
+        self.assertEqual(resp.status_code, 200)
+        mock_salvar.assert_called_once()
+        mock_telegram.assert_called_once()
+
+
+    def test_enviar_feedback_bug_sem_mensagem(self):
+        resp = self.client.post(
+            '/feedback',
+            json={'tipo': 'bug', 'mensagem': ''},
+        )
+        self.assertEqual(resp.status_code, 400)
+

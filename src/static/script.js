@@ -195,7 +195,8 @@ document.getElementById('btn-limpar-campos').addEventListener('click', limparCal
 document.addEventListener('keydown', (e) => {
     const abaBasicaAtiva = document.getElementById('basica').classList.contains('active');
     const modalFechado = document.getElementById('modal-feedback').classList.contains('hidden');
-    if (modalFechado && abaBasicaAtiva && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const modalSobreFechado = document.getElementById('modal-sobre').classList.contains('hidden');
+    if (modalSobreFechado && modalFechado && abaBasicaAtiva && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         limparCalculadoraBasica();
     }
@@ -291,7 +292,8 @@ document.getElementById('btn-limpar-equacoes').addEventListener('click', limparE
 document.addEventListener('keydown', (e) => {
     const abaEquacoesAtiva = document.getElementById('equacoes').classList.contains('active');
     const modalFechado = document.getElementById('modal-feedback').classList.contains('hidden');
-    if (modalFechado && abaEquacoesAtiva && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const modalSobreFechado = document.getElementById('modal-sobre').classList.contains('hidden');
+    if (modalSobreFechado && modalFechado && abaEquacoesAtiva && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         limparEquacoes();
     }
@@ -426,9 +428,10 @@ document.getElementById('btn-limpar-moedas').addEventListener('click', limparMoe
 document.addEventListener('keydown', (e) => {
     const abaMoedasAtiva = document.getElementById('moedas').classList.contains('active');
     const modalFechado = document.getElementById('modal-feedback').classList.contains('hidden');
+    const modalSobreFechado = document.getElementById('modal-sobre').classList.contains('hidden');
     const digitandoMoeda = document.activeElement === inputMoeda;
 
-    if (modalFechado && abaMoedasAtiva && !digitandoMoeda && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (modalSobreFechado && modalFechado && abaMoedasAtiva && !digitandoMoeda && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         limparMoedas();
     }
@@ -605,5 +608,21 @@ document.getElementById('btn-enviar-feedback').addEventListener('click', async (
         }, 1500);
     } catch (erro) {
         exibirResultado('resultado-feedback', 'Falha de conexão com o servidor.', true);
+    }
+});
+
+const modalSobre = document.getElementById('modal-sobre');
+
+document.getElementById('btn-abrir-sobre').addEventListener('click', () => {
+    modalSobre.classList.remove('hidden');
+});
+
+document.getElementById('btn-fechar-sobre').addEventListener('click', () => {
+    modalSobre.classList.add('hidden');
+});
+
+modalSobre.addEventListener('click', (e) => {
+    if (e.target === modalSobre) {
+        modalSobre.classList.add('hidden');
     }
 });
