@@ -34,11 +34,11 @@ Aplicação **Fullstack** desenvolvida em **Python**, evoluída desde um script 
 
 ## 🛠️ Tecnologias Utilizadas
 
-* ** Back-end:** Python 3.12, FastAPI, Uvicorn, HTTPX, Python-Dotenv
-* ** Front-end:** HTML5, CSS3 (Dark Mode Responsivo), JavaScript Vanilla (`Fetch API`)
-* ** Banco de Dados:** PostgreSQL (**Supabase** via `psycopg` v3) e SQLite3
-* ** Qualidade & Testes:** Testes unitários e de integração automatizados com `unittest` e `TestClient` (com isolamento de banco via `unittest.mock`)
-* ** Infraestrutura:** Git, GitHub e **Render** (Deploy Contínuo)
+* **Back-end:** Python 3.12, FastAPI, Uvicorn, HTTPX, Python-Dotenv
+* **Front-end:** HTML5, CSS3 (Dark Mode Responsivo), JavaScript Vanilla (`Fetch API`)
+* **Banco de Dados:** PostgreSQL (**Supabase** via `psycopg` v3) e SQLite3
+* **Qualidade & Testes:** Testes unitários e de integração automatizados com `unittest` e `TestClient` (com isolamento de banco via `unittest.mock`)
+* **Infraestrutura:** Git, GitHub e **Render** (Deploy Contínuo)
 
 ---
 
@@ -81,13 +81,13 @@ DATABASE_URL="postgresql://usuario:senha@host:5432/postgres"
 ```
 
 3. **Execute no modo desejado:**
-* ** Aplicação Web & API (Versão 3.1):**
+* **Aplicação Web & API (Versão 3.1):**
 ```bash
 uvicorn src.api:app --reload
 ```
 
 Acesse no navegador `http://127.0.0.1:8000` (interface web) ou `http://127.0.0.8000/docs` (Swagger UI), para testar os endpoints.
-* ** Versão Completa no Terminal (Versão 3):**
+* **Versão Completa no Terminal (Versão 3):**
 ```bash
 python3 "Versao_3/calculadora_v3.py"
 ```
