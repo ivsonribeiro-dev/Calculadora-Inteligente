@@ -18,10 +18,17 @@ Aplicação **Fullstack** desenvolvida em **Python**, evoluída desde um script 
 * **Versão 2 (Persistência & Equações):** Adição de histórico local em **SQLite3**, acumulador de resultados e resolução de equações do **1º grau** e **2º grau (Bhaskara)**.
 * **Versão 3 (Câmbio & Matemática Avançada):** Cálculo de raiz quadrada, fatorial, conversão de moedas em tempo real (**USD**, **EUR**, **BTC**) e interface colorida no terminal.
 * **Versão 3.1 (Fullstack Web & Nuvem — Atual):**
-	* ** Back-end REST:** API construída com **FastAPI** e **Uvicorn**.
-	* ** Front-end Web:** Interface moderna e responsiva em **HTML5**, **CSS3** e **JavaScript (ES6+)** servida diretamente pelo FastAPI, com navegação por abas e tabelas dinâmicas.
-	* ** Banco de Dados Híbrido:** Alternância automática entre **SQLite3** (ambiente local/testes) e **PostgreSQL no Supabase** (produção na nuvem), com registro de data e hora padronizado no fuso horário de Brasília (`America/Sao_Paulo`).
-	* ** Alta Disponibilidade de Câmbio:** Sistema de contingência (**fallback**) que consulta a **AwesomeAPI** como fonte principal e alterna automaticamente para **ExchangeRate-API** (`USD`/`EUR`) e **Coinbase API** (`BTC`) em caso de indisponibilidade.
+	* **Back-end REST:** API construída com **FastAPI** e **Uvicorn**.
+	* **Front-end Web:** Interface moderna e responsiva em **HTML5**, **CSS3** e **JavaScript (ES6+)** servida diretamente pelo FastAPI, com navegação por abas e tabelas dinâmicas.
+	* **Banco de Dados Híbrido:** Alternância automática entre **SQLite3** (ambiente local/testes) e **PostgreSQL no Supabase** (produção na nuvem), com registro de data e hora padronizado no fuso horário de Brasília (`America/Sao_Paulo`).
+	* **Alta Disponibilidade de Câmbio:** Sistema de contingência (**fallback**) que consulta a **AwesomeAPI** como fonte principal e alterna automaticamente para **ExchangeRate-API** (`USD`/`EUR`) e **Coinbase API** (`BTC`) em caso de indisponibilidade.
+* **🚀 Novidades da Versão 3.1.0 (Fullstack & Experiência do Usuário):**
+	* **Privacidade e Isolamento por Dispositivo:** Identificação automática por navegador (`localStorage` + cabeçalho `X-Device-ID`), garantindo históricos individuais e independentes entre PC e celular sem exigir cadastro ou login.
+	* **Produtividade e Atalhos de Teclado:** Navegação contínua pela tecla `Enter` entre campos, acumulador automático de resultados, botão/atalho `C` (Clear) para limpeza rápida e processamento assíncrono (`BackgroundTasks`) para respostas instantâneas.
+	* **Gestão Completa de Histórico:** Opção de limpeza individual por categoria ou limpeza geral de todos os registros do dispositivo.
+	* **Contingência de Câmbio em Tempo Real:** Consulta de cotações (`USD`, `EUR` e `BTC`) via AwesomeAPI com fallback automático para ExchangeRate-API e Coinbase.
+	* **Monitoramento e Feedback em Tempo Real:** Modal interativo para avaliações (1 a 3 estrelas), sugestões e reporte de bugs integrado ao Supabase e com notificações instantâneas via **Bot do Telegram** (incluindo alertas automáticos de erros críticos no servidor).
+	* **Controle de Versão (SemVer):** Modal **Sobre** integrado à interface web com versionamento semântico (`v3.1.0`) e ciclo mensal de evolução contínua.
 
   ---
 
