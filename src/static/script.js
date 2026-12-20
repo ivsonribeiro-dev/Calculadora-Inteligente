@@ -140,16 +140,17 @@ function resolverEquacaoOffline(tipo, aStr, bStr, cStr) {
     }
 }
 
-function salvarHistoricoOffline(categoria, descricao) {
+function salvarHistoricoOffline(tipo, categoria, descricao) {
     const chave = 'calc_historico_offline';
     const lista = JSON.parse(localStorage.getItem(chave) || '[]');
     const agora = new Date().toLocaleString('pt-BR');
-    lista.unshift({categoria, descricao, data_hora: `${agora} (Offline)` });
-    localStorage.setItem(chave, JSON.stringify(lista.slice(0, 50)));
+    lista.unshift({tipo, categoria, descricao, data_hora: `${agora} (Offline)` });
+    localStorage.setItem(chave, JSON.stringify(lista.slice(0, 60)));
 }
 
-function obterHistoricoOffline() {
-    return JSON.parse(localStorage.getItem('calc_historico_offline') || '[]');
+function obterHistoricoOffline(tipo) {
+    const lista = JSON.parse(localStorage.getItem('calc_historico_offline') || '[]');
+    return lista.filter((item) => item.tipo === tipo);
 }
 
 inputOperacao.addEventListener('focus', () => inputOperacao.select());
@@ -243,7 +244,7 @@ btnCalcular.addEventListener('click', async () => {
             const resFmt = Number.isInteger(resOff) ? resOff : Number(resOff.toFixed(4));
             const rotuloConta = operacao === 'raiz' ? `√${num1}` : operacao === 'fatorial' ? `${num1}!` : `${num1} ${operacao.replace('*', '×').replace('/', '÷')} ${num2}`;
             exibirResultado('resultado-basica', `${rotuloConta} = ${resFmt} (Modo Offline)`);
-            salvarHistoricoOffline('Operação', `${rotuloConta} = ${resFmt}`);
+            salvarHistoricoOffline('aritmetico', 'Operação', `${rotuloConta} = ${resFmt}`);
 
             inputNum1.value = resFmt;
             inputOperacao.value = '';
@@ -329,7 +330,7 @@ document.getElementById('btn-equacao').addEventListener('click', async () => {
             const resEqOff = resolverEquacaoOffline(tipo, a, b, c);
             exibirResultado('resultado-equacoes', `${resEqOff} (Modo Offline)`);
             const nomeEq = tipo === 'primeiro-grau' ? '1º Grau' : '2º Grau';
-            salvarHistoricoOffline(nomeEq, `${montarExpressaoEquacao(tipo, a, b, c)} -> ${resEqOff}`);
+            salvarHistoricoOffline('expressoes', nomeEq, `${montarExpressaoEquacao(tipo, a, b, c)} -> ${resEqOff}`);
         } catch (erroOff) {
             exibirResultado('resultado-equacoes', erroOff.message, true);
         }
@@ -541,8 +542,13 @@ async function carregarHistorico() {
     cabecalho.innerHTML = `<tr>${colunasPorTipo[tipo].map(col => `<th>${col}</th>`).join('')}</tr>`;
 
     function renderizarOffline() {
+        if (tipo === 'conversoes') {
+            cabecalho.innerHTML = '<tr><th>Conversões de Moedas (Modo Offline)</th></tr>';
+            corpo.innerHTML = '<tr><td>As conversões de moedas em tempo real exigem conexão com a internet.</td></tr>';
+            return;
+        }
         cabecalho.innerHTML = '<tr><th>Tipo</th><th>Registro (Modo Offline)</th><th>Data / Hora</th></tr>';
-        const off = obterHistoricoOffline();
+        const off = obterHistoricoOffline(tipo);
         if (off.length === 0) {
             corpo.innerHTML = '<tr><td colspan="3">Sem conexão com a internet e nenhum registro offline salvo neste aparelho.</td></tr>';
             return;
