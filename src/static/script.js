@@ -636,6 +636,13 @@ if ('serviceWorker' in navigator) {
 let eventoInstalacao = null;
 const btnInstalarApp = document.getElementById('btn-instalar-app');
 
+const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+if (isIos && !isStandalone) {
+    btnInstalarApp.classList.remove('hidden');
+}
+
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     eventoInstalacao = e;
@@ -643,6 +650,10 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 btnInstalarApp.addEventListener('click', async () => {
+    if (isIos && !eventoInstalacao) {
+        alert('📲 Para instalar no iPhone/iPad:\n\n1. Toque no botão Compartilhar (quadrado com seta para cima) na barra do Safari.\n2. Role para baixo e toque em "Adicionar à Tela de Início".');
+        return;
+    }
     if (!eventoInstalacao) return;
     eventoInstalacao.prompt();
     const {outcome} = await eventoInstalacao.userChoice;
