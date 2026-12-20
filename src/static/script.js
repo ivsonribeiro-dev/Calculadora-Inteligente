@@ -632,3 +632,27 @@ if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
     });
 }
+
+let eventoInstalacao = null;
+const btnInstalarApp = document.getElementById('btn-instalar-app');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    eventoInstalacao = e;
+    btnInstalarApp.classList.remove('hidden');
+});
+
+btnInstalarApp.addEventListener('click', async () => {
+    if (!eventoInstalacao) return;
+    eventoInstalacao.prompt();
+    const {outcome} = await eventoInstalacao.userChoice;
+    if (outcome === 'accepted') {
+        btnInstalarApp.classList.add('hidden');
+    }
+    eventoInstalacao = null;
+});
+
+window.addEventListener('appinstalled', () => {
+    btnInstalarApp.classList.add('hidden');
+    eventoInstalacao = null;
+});
