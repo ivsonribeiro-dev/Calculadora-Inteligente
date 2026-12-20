@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calc-inteligente-v3.2.4';
+const CACHE_NAME = 'calc-inteligente-v3.2.5';
 const ARQUIVOS_ESTATICOS = [
     '/',
     '/static/style.css',

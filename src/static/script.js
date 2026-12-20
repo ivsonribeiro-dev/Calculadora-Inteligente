@@ -540,6 +540,27 @@ async function carregarHistorico() {
 
     cabecalho.innerHTML = `<tr>${colunasPorTipo[tipo].map(col => `<th>${col}</th>`).join('')}</tr>`;
 
+    function renderizarOffline() {
+        cabecalho.innerHTML = '<tr><th>Tipo</th><th>Registro (Modo Offline)</th><th>Data / Hora</th></tr>';
+        const off = obterHistoricoOffline();
+        if (off.length === 0) {
+            corpo.innerHTML = '<tr><td colspan="3">Sem conexão com a internet e nenhum registro offline salvo neste aparelho.</td></tr>';
+            return;
+        }
+        corpo.innerHTML = off.map((item) => `
+            <tr>
+                <td>${item.categoria}</td>
+                <td>${item.descricao}</td>
+                <td>${item.data_hora}</td>
+            </tr>
+        `).join('');
+    }
+
+    if (!navigator.onLine) {
+        renderizarOffline();
+        return;
+    }
+
     try {
         const resposta = await fetch(`/historico/${tipo}`, {
             headers: {'X-Device-ID': DEVICE_ID}
@@ -568,18 +589,7 @@ async function carregarHistorico() {
             return `<tr><td>${reg[0]}</td><td>${reg[1]}</td><td>${reg[2]}</td><td>R$ ${Number(reg[3]).toFixed(2)}</td><td>${Number(reg[4]).toFixed(2)} → ${Number(reg[5]).toFixed(4)}</td></tr>`;
         }).join('');
     } catch (erro) {
-        const off = obterHistoricoOffline();
-        if (off.length === 0) {
-            container.innerHTML = '<p>Sem conexão com a internet e nenhum registro offline salvo neste aparelho.</p>';
-            return;
-        }
-        let html = '<p style="color:#38bdf8;margin-bottom:0.75rem;">📡 Modo Offline — exibindo histórico local deste aparelho:</p>';
-        html += '<table><thead><tr><th>Tipo</th><th>Registro</th><th>Data/Hora</th></tr></thead><tbody>';
-        off.forEach((item) => {
-            html += `<tr><td>${item.categoria}</td><td>${item.descricao}</td><td>${item.data_hora}</td></tr>`;
-        });
-        html += '</tbody></table>';
-        container.innerHTML = html;
+        renderizarOffline();
     }
 }
 
