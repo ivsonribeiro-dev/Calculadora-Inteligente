@@ -29,6 +29,11 @@ Aplicação **Fullstack** desenvolvida em **Python**, evoluída desde um script 
 	* **Contingência de Câmbio em Tempo Real:** Consulta de cotações (`USD`, `EUR` e `BTC`) via AwesomeAPI com fallback automático para ExchangeRate-API e Coinbase.
 	* **Monitoramento e Feedback em Tempo Real:** Modal interativo para avaliações (1 a 3 estrelas), sugestões e reporte de bugs integrado ao Supabase e com notificações instantâneas via **Bot do Telegram** (incluindo alertas automáticos de erros críticos no servidor).
 	* **Controle de Versão (SemVer):** Modal **Sobre** integrado à interface web com versionamento semântico (`v3.1.0`) e ciclo mensal de evolução contínua.
+* **📱 Novidades da Versão 3.2.0 (PWA Multiplataforma & App Android):**
+	* **Progressive Web App (PWA):** Suporte completo a instalação direta pelo navegador (**Chrome/Android, Desktop** e guia interativo para **Safari/iOS**) com botão dinâmico `📲 Instalar App` na interface.
+	* **Abertura Instantânea:** *Service Worker* configurado com estratégia *Stale-While-Revalidate*, garantindo carregamento imediato da interface visual e atualização automática em segundo plano a cada novo deploy.
+	* **Empacotamento Nativo Android(TWA):** APlicação empacotada e assinada digitalmente (`/.well-known/assetlinks.json`) para rodar em tela cheia no Android sem barra de navegador.
+	* **Download Direto (APK):** Instalador Android (`Calc Inteligente.apk`) disponível na aba Releases deste repositório.
 
   ---
 

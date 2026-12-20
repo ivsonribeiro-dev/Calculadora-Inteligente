@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calc-inteligente-v3.2.0';
+const CACHE_NAME = 'calc-inteligente-v3.2.1';
 const ARQUIVOS_ESTATICOS = [
     '/',
     '/static/style.css',
@@ -27,11 +27,27 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-    if (event.request.method !== 'GET' || !event.request.url.includes('/static/')) {
+    const url = new URL(event.request.url);
+
+    const ehArquivoVisual = url.pathname === '/' || url.pathname.startsWith('/static/');
+    if (event.request.method !== 'GET' || !ehArquivoVisual) {
         return;
     }
 
     event.respondWith(
-        fetch(event.request).catch(() => caches.match(event.request))
+        caches.open(CACHE_NAME).then((cache) => 
+            cache.match(event.request).then((respostaCache) => {
+                const buscaRede = fetch(event.request) 
+                    .then((respostaRede) => {
+                        if (respostaRede && respostaRede.status === 200) {
+                            cache.put(event.request, respostaRede.clone());
+                        }
+                        return respostaRede;
+                    })
+                    .cache(() => respostaCache);
+
+                return respostaCache || buscaRede;
+            })
+        )
     );
 });
