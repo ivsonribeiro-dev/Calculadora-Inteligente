@@ -1,11 +1,12 @@
-const CACHE_NAME = 'calc-inteligente-v3.2.7';
+const CACHE_NAME = 'calc-inteligente-v3.2.8';
 const ARQUIVOS_ESTATICOS = [
     '/',
     '/static/style.css',
     '/static/script.js',
     '/static/manifest.json',
     '/static/icon-192.png',
-    '/static/icon-512.png'
+    '/static/icon-512.png',
+    '/static/logo.png'
 ];
 
 self.addEventListener('install', (event) => {
