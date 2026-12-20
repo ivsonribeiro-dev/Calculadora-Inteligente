@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calc-inteligente-v3.2.3';
+const CACHE_NAME = 'calc-inteligente-v3.2.4';
 const ARQUIVOS_ESTATICOS = [
     '/',
     '/static/style.css',
@@ -28,26 +28,34 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
-
     const ehArquivoVisual = url.pathname === '/' || url.pathname.startsWith('/static/');
+    
     if (event.request.method !== 'GET' || !ehArquivoVisual) {
         return;
     }
 
     event.respondWith(
-        caches.open(CACHE_NAME).then((cache) => 
-            cache.match(event.request).then((respostaCache) => {
-                const buscaRede = fetch(event.request) 
-                    .then((respostaRede) => {
-                        if (respostaRede && respostaRede.status === 200) {
-                            cache.put(event.request, respostaRede.clone());
-                        }
-                        return respostaRede;
-                    })
-                    .cache(() => respostaCache);
+        caches.open(CACHE_NAME).then(async (cache) => {
+            const respostaCache = await cache.match(event.request);
+            const promessaRede = fetch(event.request)
+                .then((respostaRede) => {
+                    if (respostaRede && respostaRede.status === 200) {
+                        cache.put(event.request, respostaRede.clone());
+                    }
+                    return respostaRede;
+                })
+                .catch(() => null);
+        
+            if (respostaCache) {
+                return respostaCache;
+            }
+        
+            const respostaRede = await promessaRede;
+            if (respostaRede) {
+                return respostaRede;
+            }
 
-                return respostaCache || buscaRede;
-            })
-        )
+            return fetch(event.request);
+        })
     );
 });
