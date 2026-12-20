@@ -34,6 +34,7 @@ Aplicação **Fullstack** desenvolvida em **Python**, evoluída desde um script 
 	* **Abertura Instantânea:** *Service Worker* configurado com estratégia *Stale-While-Revalidate*, garantindo carregamento imediato da interface visual e atualização automática em segundo plano a cada novo deploy.
 	* **Empacotamento Nativo Android(TWA):** APlicação empacotada e assinada digitalmente (`/.well-known/assetlinks.json`) para rodar em tela cheia no Android sem barra de navegador.
 	* **Download Direto (APK):** Instalador Android (`Calc Inteligente.apk`) disponível na aba Releases deste repositório.
+	* **Modo Offline Inteligente:** Cálculos básicos, avançados e equações continuam funcionando automaticamente sem internet com histórico local persistido via `localStorage` (mantendo apenas o câmbio ao vivo e o feedback online).
 
   ---
 

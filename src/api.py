@@ -4,7 +4,7 @@ import os
 import sys
 import httpx
 from fastapi import FastAPI, HTTPException, Header, BackgroundTasks, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -71,6 +71,38 @@ def pagina_inicial():
 @app.get('/sw.js', include_in_schema=False)
 def service_worker():
     return FileResponse('src/static/sw.js', media_type='application/javascript')
+
+@app.get('/privacidade', response_class=HTMLResponse, include_in_schema=False)
+def politica_privacidade():
+    return """
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <heade>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Política de Privacidade - Calculadora Inteligente</title>
+        <style>
+            body { font-family: sans-serif; background: #0f172a; color: #f8fafc; max-width: 720px; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; }
+            h1, h2 { color: #38bdf8; }
+            p, li { color: #cbd5e1; }
+        </style>
+    </head>
+    <body>
+        <h1>Política de Privacidade — Calculadora Inteligente</h1>
+        <p><strong>Última atualização:</strong> Dezembro de 2026</p>
+        <p>A <strong>Calculadora Inteligente</strong> respeita a sua privacidade e foi projetada para funcionar sem exigir cadastro, nome, e-mail ou dados pessoais sensíveis.</p>
+        <h2>1. Dados Armazenados</h2>
+        <ul>
+            <li><strong>Identificador Anônimo de Dispositivo:</strong> Gerado localmente no seu navegador/aplicativo exclusivamente para isolar o seu histórico de cálculos e conversões de outros usuários.</li>
+            <li><strong>Feedbacks Voluntários:</strong> Caso você envie uma avaliação, dica ou reporte de erro pelo modal de Feedback, a nota e a mensagem são armazenadas para melhoria contínua do sistema.</li>
+        </ul>
+        <h2>2. Compartilhamento e Segurança</h2>
+        <p>Nenhum dado é vendido, compartilhado com terceiros para fins publicitários ou rastreado fora do aplicativo. Você pode apagar todo o seu histórico a qualquer momento na aba <strong>Histórico</strong>.</p>
+        <h2>3. Contato</h2>
+        <p>Em caso de dúvidas, utilize o canal de Feedback dentro do próprio aplicativo ou entre em contato com o desenvolvedor: <strong>Ivson Ribeiro</strong>.</p>
+    </body>
+    </html>
+    """
 
 @app.get('/.well-known/assetlinks.json', include_in_schema=False)
 def asset_links():

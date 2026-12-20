@@ -87,6 +87,71 @@ function atualizarOperacaoVisual() {
     return opInfo;
 }
 
+function calcularOffline(operacao, n1, n2) {
+    const a = Number(n1);
+    const b = Number(n2);
+    if (operacao === '+') return a + b;
+    if (operacao === '-') return a - b;
+    if (operacao === '*') return a * b;
+    if (operacao === '/') {
+        if (b === 0) throw new Error('Divisão por zero não permitida.');
+        return a / b;
+    }
+    if (operacao === '%') {
+        if (b === 0) throw new Error('Divisão por zero não permitida.');
+        return a % b;
+    }
+    if (operacao === 'raiz') {
+        if (a < 0) throw new Error('Não existe raiz real de número negativo.');
+        return Math.sqrt(a);
+    }
+    if (operacao === 'fatorial') {
+        if (a < 0 || !Number.isInteger(a)) throw new Error('Fatorial exige número inteiro não negativo.');
+        let res = 1;
+        for (let i = 2; i <= a; i++) res *= i;
+        return res;
+    }
+    throw new Error('Operação inválida.');
+}
+
+function resolverEquacaoOffline(tipo, aStr, bStr, cStr) {
+    const a = Number(aStr);
+    const b = Number(bStr);
+    const c = Number(cStr);
+    if (a === 0) throw new Error("O coeficiente 'a' não pode ser igual a zero.");
+
+    if (tipo === 'primeiro-grau') {
+        const x = -b / a;
+        return `x = ${Number(x.toFixed(4))}`;
+    }
+
+    const delta = (b * b) - (4 * a * c);
+    if (delta > 0) {
+        const x1 = (-b + Math.sqrt(delta)) / (2 * a);
+        const x2 = (-b - Math.sqrt(delta)) / (2 * a);
+        return `Δ = ${delta} | x¹ = ${Number(x1.toFixed(4))} | x² = ${Number(x2.toFixed(4))}`;
+    } else if (delta === 0) {
+        const x = -b / (2 * a);
+        return `Δ = 0 | Raiz única: x = ${Number(x.toFixed(4))}`;
+    } else {
+        const real = Number((-b / (2 * a)).toFixed(4));
+        const imag = Number((Math.sqrt(Math.abs(delta)) / (2 * a)).toFixed(4));
+        return `Δ = ${delta} | x¹ = ${real}+${imag}i | x² = ${real}-${imag}i`;
+    }
+}
+
+function salvarHistoricoOffline(categoria, descricao) {
+    const chave = 'calc_historico_offline';
+    const lista = JSON.parse(localStorage.getItem(chave) || '[]');
+    const agora = new Date().toLocaleString('pt-BR');
+    lista.unshift({categoria, descricao, data_hora: `${agora} (Offline)` });
+    localStorage.setItem(chave, JSON.stringify(lista.slice(0, 50)));
+}
+
+function obterHistoricoOffline() {
+    return JSON.parse(localStorage.getItem('calc_historico_offline') || '[]');
+}
+
 inputOperacao.addEventListener('focus', () => inputOperacao.select());
 inputOperacao.addEventListener('change', atualizarOperacaoVisual);
 inputOperacao.addEventListener('blur', atualizarOperacaoVisual);
@@ -173,7 +238,21 @@ btnCalcular.addEventListener('click', async () => {
         inputNum2.style.display = 'block';
         inputOperacao.focus();
     } catch (erro) {
-        exibirResultado('resultado-basica', 'Falha de conexão com a API.', true);
+        try {
+            const resOff = calcularOffline(operacao, num1, num2);
+            const resFmt = Number.isInteger(resOff) ? resOff : Number(resOff.toFixed(4));
+            const rotuloConta = operacao === 'raiz' ? `√${num1}` : operacao === 'fatorial' ? `${num1}!` : `${num1} ${operacao.replace('*', '×').replace('/', '÷')} ${num2}`;
+            exibirResultado('resultado-basica', `${rotuloConta} = ${resFmt} (Modo Offline)`);
+
+            inputNum1.value = resFmt;
+            inputOperacao.value = '';
+            inputNum2.value = '';
+            inputNum2.style.display = 'block';
+            inputOperacao.focus();
+        } catch (erroOff) {
+            exibirResultado('resultado-basica', erroOff.message, true);
+            salvarHistoricoOffline('Operação', `${rotuloConta} = ${resFmt}`);
+        }
     }
 });
 
@@ -246,7 +325,14 @@ document.getElementById('btn-equacao').addEventListener('click', async () => {
         }
         exibirResultado('resultado-equacoes', formatarImaginario(dados.resolucao));
     } catch (erro) {
-        exibirResultado('resultado-equacoes', 'Falha de conexão com a API.', true);
+        try {
+            const resEqOff = resolverEquacaoOffline(tipo, a, b, c);
+            exibirResultado('resultado-equacoes', `${resEqOff} (Modo Offline)`);
+        } catch (erroOff) {
+            exibirResultado('resultado-equacoes', erroOff.message, true);
+            const nomeEq = tipo === 'primeiro-grau' ? '1º Grau' : '2º Grau';
+            salvarHistoricoOffline(nomeEq, `${montarExpressaoEquacao(tipo, a, b, c)} -> ${resEqOff}`);
+        }
     }
 });
 
@@ -407,7 +493,7 @@ btnConverter.addEventListener('click', async () => {
 
         exibirResultado('resultado-moedas', `Cotação (${moedaInfo.codigo}): R$ ${cotacaoFmt} | Resultado: ${entradaFmt} ${dados.origem} = ${convertidoFmt} ${dados.destino}`);
     } catch (erro) {
-        exibirResultado('resultado-moedas', 'Falha de conexão com a API.', true)
+        exibirResultado('resultado-moedas', 'Sem conexão com a internet para consultar cotações ao vivo.', true);
     }
 });
 
@@ -482,7 +568,18 @@ async function carregarHistorico() {
             return `<tr><td>${reg[0]}</td><td>${reg[1]}</td><td>${reg[2]}</td><td>R$ ${Number(reg[3]).toFixed(2)}</td><td>${Number(reg[4]).toFixed(2)} → ${Number(reg[5]).toFixed(4)}</td></tr>`;
         }).join('');
     } catch (erro) {
-        corpo.innerHTML = '<tr><td colspan="5">Erro ao carregar histórico.</td></tr>';
+        const off = obterHistoricoOffline();
+        if (off.length === 0) {
+            container.innerHTML = '<p>Sem conexão com a internet e nenhum registro offline salvo neste aparelho.</p>';
+            return;
+        }
+        let html = '<p style="color:#38bdf8;margin-bottom:0.75rem;">📡 Modo Offline — exibindo histórico local deste aparelho:</p>';
+        html += '<table><thead><tr><th>Tipo</th><th>Registro</th><th>Data/Hora</th></tr></thead><tbody>';
+        off.forEach((item) => {
+            html += `<tr><td>${item.categoria}</td><td>${item.descricao}</td><td>${item.data_hora}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        container.innerHTML = html;
     }
 }
 
@@ -502,6 +599,8 @@ document.getElementById('btn-limpar-historico').addEventListener('click', async 
         return
     }
 
+    localStorage.removeItem('calc_historico_offline');
+
     try {
         const resposta = await fetch(`/historico/${tipoAlvo}`, {
             method: 'DELETE',
@@ -517,7 +616,7 @@ document.getElementById('btn-limpar-historico').addEventListener('click', async 
         document.getElementById('check-limpar-todos').checked = false;
         await carregarHistorico();
     } catch (erro) {
-        alert('Falha de conexão com a API ao limpar histórico.');
+        carregarHistorico();
     }
 });
 
