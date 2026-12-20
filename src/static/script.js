@@ -243,6 +243,7 @@ btnCalcular.addEventListener('click', async () => {
             const resFmt = Number.isInteger(resOff) ? resOff : Number(resOff.toFixed(4));
             const rotuloConta = operacao === 'raiz' ? `√${num1}` : operacao === 'fatorial' ? `${num1}!` : `${num1} ${operacao.replace('*', '×').replace('/', '÷')} ${num2}`;
             exibirResultado('resultado-basica', `${rotuloConta} = ${resFmt} (Modo Offline)`);
+            salvarHistoricoOffline('Operação', `${rotuloConta} = ${resFmt}`);
 
             inputNum1.value = resFmt;
             inputOperacao.value = '';
@@ -251,7 +252,6 @@ btnCalcular.addEventListener('click', async () => {
             inputOperacao.focus();
         } catch (erroOff) {
             exibirResultado('resultado-basica', erroOff.message, true);
-            salvarHistoricoOffline('Operação', `${rotuloConta} = ${resFmt}`);
         }
     }
 });
@@ -328,10 +328,10 @@ document.getElementById('btn-equacao').addEventListener('click', async () => {
         try {
             const resEqOff = resolverEquacaoOffline(tipo, a, b, c);
             exibirResultado('resultado-equacoes', `${resEqOff} (Modo Offline)`);
-        } catch (erroOff) {
-            exibirResultado('resultado-equacoes', erroOff.message, true);
             const nomeEq = tipo === 'primeiro-grau' ? '1º Grau' : '2º Grau';
             salvarHistoricoOffline(nomeEq, `${montarExpressaoEquacao(tipo, a, b, c)} -> ${resEqOff}`);
+        } catch (erroOff) {
+            exibirResultado('resultado-equacoes', erroOff.message, true);
         }
     }
 });
