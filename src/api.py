@@ -68,6 +68,10 @@ app.mount('/static', StaticFiles(directory=PASTA_STATIC), name='static')
 def pagina_inicial():
     return FileResponse(os.path.join(PASTA_STATIC, 'index.html'))
 
+@app.get('/sw.js', include_in_schema=False)
+def service_worker():
+    return FileResponse('src/static/sw.js', media_type='application/javascript')
+
 @app.get('/status', tags=['Status'])
 def status_api():
     return {'status': 'online', 'versao': '3.1.0', 'docs': '/docs'}
