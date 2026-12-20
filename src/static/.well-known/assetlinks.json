@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.onrender.calculadora_inteligente_qxav.twa",
+        "sha256_cert_fingerprints": ["29:4F:A1:33:82:C5:29:9A:EC:E6:5A:67:92:FD:C1:E1:D7:2C:46:8F:B9:8C:1F:4C:41:8B:29:8D:C8:39:A4:D8"]
+      }
+    }]

@@ -72,6 +72,10 @@ def pagina_inicial():
 def service_worker():
     return FileResponse('src/static/sw.js', media_type='application/javascript')
 
+@app.get('/.well-known/assetlinks.json', include_in_schema=False)
+def asset_links():
+    return FileResponse('src/static/.well-known/assetlinks.json', media_type='application/json')
+
 @app.get('/status', tags=['Status'])
 def status_api():
     return {'status': 'online', 'versao': '3.1.0', 'docs': '/docs'}
