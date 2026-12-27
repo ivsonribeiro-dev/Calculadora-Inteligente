@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calc-inteligente-v3.2.9';
+const CACHE_NAME = 'calc-inteligente-v3.2.10;'
 const ARQUIVOS_ESTATICOS = [
     '/',
     '/static/style.css',
@@ -11,7 +11,12 @@ const ARQUIVOS_ESTATICOS = [
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => cache.addAll(ARQUIVOS_ESTATICOS))
+        caches.open(CACHE_NAME).then((cache) => {
+            const requisicoes = ARQUIVOS_ESTATICOS.map(
+                (url) => new Request(url, { cache: 'reload' })
+            );
+            return cache.addAll(requisicoes);
+        })
     );
     self.skipWaiting();
 });
