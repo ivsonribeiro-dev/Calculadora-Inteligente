@@ -48,7 +48,7 @@ def inicializar_banco():
             num1 TEXT,
             operacao TEXT,
             num2 TEXT,
-            resultado REAL,
+            resultado DOUBLE PRECISION,
             data_hora TEXT
         )
     ''')
@@ -121,10 +121,12 @@ def salvar_operacao(num1, operacao, num2, resultado, device_id: str = 'global'):
     agora = agora_brasil()
     conn = conectar()
     cursor = conn.cursor()
+
+    resultado_real = float(resultado) if resultado is not None else None
     cursor.execute(_sql('''
         INSERT INTO historico (device_id, num1, operacao, num2, resultado, data_hora) 
         VALUES (?, ?, ?, ?, ?, ?)
-    '''), (device_id, num1, operacao, num2, resultado, agora))
+    '''), (device_id, num1, operacao, num2, resultado_real, agora))
     conn.commit()
     conn.close()
 

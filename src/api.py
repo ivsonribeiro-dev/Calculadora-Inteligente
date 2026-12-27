@@ -170,6 +170,11 @@ def rota_fatorial(
     x_device_id: str = Header(default='global'),
 
 ):
+    if numero > 170:
+        raise HTTPException(
+            status_code=400,
+            detail='O fatorial deve ser um número inteiro até 170.'
+        )
     try:
         resultado = calcular_fatorial(numero)
     except ValueError as erro:

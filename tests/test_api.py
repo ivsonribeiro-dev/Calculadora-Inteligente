@@ -46,6 +46,20 @@ class TestApiEndpoints(unittest.TestCase):
         )
 
 
+    def test_fatorial_acima_do_limite(self):
+        resp = self.client.get('/avancado/fatorial', params={'numero': 171})
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(
+            resp.json()['detail'],
+            'O fatorial deve ser um número inteiro até 170.',
+        )
+
+
+    def test_fatorial_decimal_retorna_422(self):
+        resp = self.client.get('/avancado/fatorial', params={'numero': 4.7})
+        self.assertEqual(resp.status_code, 422)
+
+
     @patch('api.converter_moeda_api')
     def test_converter_moeda_mock(self, mock_api):
         mock_api.return_value = {

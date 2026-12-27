@@ -206,6 +206,11 @@ btnCalcular.addEventListener('click', async () => {
     if (operacao === 'raiz') {
         url = `/avancado/raiz?numero=${encodeURIComponent(num1)}`;
     } else if (operacao === 'fatorial') {
+        const n = Number(num1);
+        if (!Number.isInteger(n) || n < 0) {
+            exibirResultado('resultado-basica', 'Fatorial exige um número inteiro não negativo.', true);
+            return;
+        }
         url = `/avancado/fatorial?numero=${encodeURIComponent(num1)}`;
     } else {
         if (num2 === '') {
@@ -222,7 +227,13 @@ btnCalcular.addEventListener('click', async () => {
         const dados = await resposta.json();
 
         if (!resposta.ok) {
-            exibirResultado('resultado-basica', dados.detail || 'Erro ao calcular.', true);
+            let mensagemErro = 'Erro ao calcular.';
+            if (typeof dados.detail === 'string') {
+                mensagemErro = dados.detail;
+            } else if (Array.isArray(dados.detail)) {
+                mensagemErro = 'Valor inválido para está operação.';
+            }
+            exibirResultado('resultado-basica', mensagemErro, true);
             return;
         }
 
@@ -276,7 +287,7 @@ document.addEventListener('keydown', (e) => {
     const abaBasicaAtiva = document.getElementById('basica').classList.contains('active');
     const modalFechado = document.getElementById('modal-feedback').classList.contains('hidden');
     const modalSobreFechado = document.getElementById('modal-sobre').classList.contains('hidden');
-    if (modalSobreFechado && modalFechado && abaBasicaAtiva && e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (modalSobreFechado && modalFechado && abaBasicaAtiva && e.key?.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         limparCalculadoraBasica();
     }
